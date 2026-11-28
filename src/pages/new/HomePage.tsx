@@ -221,27 +221,6 @@ export default function HomePage() {
                 Le meilleur des cuisines créoles et caribéennes, préparé ici par des talents d’ici.
               </p>
 
-              <div className="mt-6 grid max-w-2xl gap-3 sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
-              </div>
-
               <div className="mt-8 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
                 <label className="flex items-center gap-3 rounded-[1.5rem] bg-white px-5 py-4 text-sm font-black text-[#173f32] ring-1 ring-orange-100">
                   <MapPin className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
@@ -277,6 +256,27 @@ export default function HomePage() {
                   <Navigation className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
                   Me géolocaliser
                 </button>
+              </div>
+
+              <div className="mt-6 grid max-w-2xl gap-3 sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
               </div>
 
               <div className="mt-4 flex flex-wrap gap-3">

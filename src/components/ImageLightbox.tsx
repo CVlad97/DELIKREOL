@@ -116,7 +116,7 @@ export function ImageLightbox({ images, initialIndex = 0, onClose }: ImageLightb
 
       {/* Image - immersive full screen */}
       <div
-        className={`flex items-center justify-center cursor-crosshair ${fullscreen ? 'w-screen h-screen' : 'max-w-[95vw] max-h-[92vh]'}`}
+        className={`flex items-center justify-center cursor-crosshair ${fullscreen ? 'w-screen h-screen' : 'w-[95vw] h-[88vh]'}`}
         onClick={(e) => e.stopPropagation()}
         onMouseMove={handleMouseMove}
       >
@@ -138,7 +138,7 @@ export function ImageLightbox({ images, initialIndex = 0, onClose }: ImageLightb
           <img
             src={current.src}
             alt={current.alt}
-            className="max-w-full max-h-full object-contain drop-shadow-2xl"
+            className="w-full h-full object-contain drop-shadow-2xl"
             style={{ maxHeight: fullscreen ? '100vh' : '88vh' }}
           />
         )}
