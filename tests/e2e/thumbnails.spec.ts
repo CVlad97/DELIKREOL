@@ -99,7 +99,9 @@ test('catalogue product photo opens in large preview and closes', async ({ page 
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('img').first()).toBeVisible();
+  const fullImage = dialog.locator('img').first();
+  await expect(fullImage).toBeVisible();
+  await expect.poll(() => fullImage.evaluate((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
 
   await page.getByRole('button', { name: 'Fermer la photo en gros plan' }).click();
   await expect(dialog).toHaveCount(0);

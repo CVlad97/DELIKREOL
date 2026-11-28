@@ -21,12 +21,12 @@ for (const { path, name } of PAGES) {
   test(`production smoke: ${name}`, async ({ page }) => {
     // 1. Navigate and wait for SPA to render
     await page.goto(`${BASE_URL}${path}`, {
-      waitUntil: 'networkidle',
+      waitUntil: 'domcontentloaded',
       timeout: 30000,
     });
 
     // 2. Wait for content to render
-    await page.waitForTimeout(2000);
+    await expect(page.locator('h1').first()).toBeVisible();
 
     // 3. Check page has content (not white screen)
     const bodyText = await page.locator('body').textContent();

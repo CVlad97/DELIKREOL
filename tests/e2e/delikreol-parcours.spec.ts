@@ -20,18 +20,17 @@ test.describe('DeliKreol — Parcours utilisateur', () => {
   });
 
   test('Traiteurs — page liste affiche les partenaires', async ({ page }) => {
-    await page.goto('/traiteurs');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/traiteurs', { waitUntil: 'domcontentloaded' });
     const cards = page.locator('a[href*="/traiteur/"]');
     await expect(cards.first()).toBeVisible({ timeout: 10000 });
   });
 
   test('Page traiteur — contient hero + portrait + menu', async ({ page }) => {
-    await page.goto('/traiteurs');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/traiteurs', { waitUntil: 'domcontentloaded' });
     const firstTraiteurLink = page.locator('a[href*="/traiteur/"]').first();
+    await expect(firstTraiteurLink).toBeVisible();
     await firstTraiteurLink.click();
-    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/\/traiteur\//);
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 10000 });
     await expect(page.locator('button:has-text("Ajouter")').first()).toBeVisible();
   });
