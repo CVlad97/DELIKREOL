@@ -233,7 +233,8 @@ export default function CataloguePage() {
           zone: space.commune || space.zone,
           available: true,
           featured: item.featured,
-          healthTags: space.healthTags,
+          // Vendor-wide claims are not verified product attributes.
+          healthTags: [],
         });
       }
     }
@@ -248,7 +249,7 @@ export default function CataloguePage() {
 
     const filtered = allProducts.filter((product) => {
       const vendorData = vendorMap.get(normalizeVendor(product.vendor));
-      const tags: HealthTag[] = product.healthTags || vendorData?.healthTags || [];
+      const tags: HealthTag[] = product.healthTags || [];
       const deliveryOptions: DeliveryOption[] = vendorData?.deliveryOptions || [];
       const haystack = normalizeCommuneQuery(
         `${product.name} ${product.vendor} ${product.description || ''} ${product.zone || ''} ${product.category}`,
@@ -460,7 +461,7 @@ export default function CataloguePage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-catalogue-grid="true">
               {filteredProducts.map((product) => {
                 const vendorData = vendorMap.get(normalizeVendor(product.vendor));
-                const tags: HealthTag[] = product.healthTags || vendorData?.healthTags || [];
+                const tags: HealthTag[] = product.healthTags || [];
                 const vendorLatitude = vendorData?.space.latitude;
                 const vendorLongitude = vendorData?.space.longitude;
                 const distanceKm = position && vendorLatitude != null && vendorLongitude != null

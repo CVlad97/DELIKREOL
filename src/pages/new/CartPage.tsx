@@ -242,7 +242,7 @@ export default function CartPage() {
  const [orderStatusUrl, setOrderStatusUrl] = useState(initialPreparedOrder?.orderStatusUrl || '/statut-commande');
  const [checkoutStatus, setCheckoutStatus] = useState<'idle' |'processing' |'success' |'error'>('idle');
  const [savedField, setSavedField] = useState<string | null>(null);
- const [paymentProvider, setPaymentProvider] = useState<PaymentProviderId>('cash_on_delivery');
+ const [paymentProvider, setPaymentProvider] = useState<PaymentProviderId>(() => PAYMENT_PROVIDERS.find((provider) => isCustomerSelectablePaymentProvider(provider.id))?.id ?? 'cash_on_delivery');
  const [paymentProofUrl, setPaymentProofUrl] = useState('');
  const [paymentExternalId, setPaymentExternalId] = useState('');
  const panierRef = useRef<HTMLDivElement>(null);
@@ -394,6 +394,10 @@ export default function CartPage() {
  // Panier vide
  if (items.length === 0) {
  showError('Votre panier est vide. Ajoutez un plat avant de préparer une demande.');
+ return false;
+ }
+ if (!isCustomerSelectablePaymentProvider(paymentProvider)) {
+ showError('Aucun moyen de paiement disponible. Contactez DELIKREOL avant de confirmer une commande.');
  return false;
  }
  // Anti-double-click
@@ -836,16 +840,12 @@ export default function CartPage() {
  <CreditCard className="w-4 h-4" />
  Paiement
  </h3>
- <div className="flex flex-wrap items-center gap-2 mb-3">
- <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">
- SumUp sécurisé
- </span>
- <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full font-semibold">
- Stripe en validation
- </span>
- </div>
  <p className="text-xs text-muted-foreground leading-relaxed">
- SumUp ouvre un checkout hébergé sécurisé. Les autres moyens restent confirmés selon leur parcours indiqué.
+ {isCustomerSelectablePaymentProvider(paymentProvider)
+ ? paymentProvider === 'sumup'
+ ? 'Après confirmation, vous serez redirigé vers le paiement sécurisé SumUp. Le statut payé nécessite une confirmation serveur.'
+ : selectedPaymentProvider.description
+ : 'Aucun moyen de paiement disponible. Contactez DELIKREOL avant de confirmer une commande.'}
  </p>
  </div>
 
@@ -907,7 +907,7 @@ export default function CartPage() {
  </div>
  )}
 
- {paymentProvider ==='cash_on_delivery' && (
+ {paymentProvider ==='cash_on_delivery' && isCustomerSelectablePaymentProvider(paymentProvider) && (
  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
  Paiement à la livraison sélectionné. La préparation reste soumise à validation du partenaire sur WhatsApp.
  </div>
@@ -1165,6 +1165,7 @@ export default function CartPage() {
  ) : (
  <button
  onClick={handleWhatsAppClick}
+ disabled={!isCustomerSelectablePaymentProvider(paymentProvider)}
  className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-primary hover:bg-primary text-white font-bold rounded-2xl transition-all hover:scale-[1.02] shadow-lg shadow-primary/200 text-lg"
  >
  {paymentProvider === 'sumup' ? <CreditCard className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
@@ -1182,7 +1183,7 @@ export default function CartPage() {
  <button
  type="button"
  onClick={handleWhatsAppClick}
- disabled={checkoutStatus ==='processing'}
+ disabled={checkoutStatus ==='processing' || !isCustomerSelectablePaymentProvider(paymentProvider)}
  className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-primary px-5 py-3 text-base font-black text-white shadow-lg shadow-primary/200 transition-all disabled:cursor-not-allowed disabled:opacity-70"
  >
  {paymentProvider === 'sumup' ? <CreditCard className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
