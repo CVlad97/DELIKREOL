@@ -195,7 +195,7 @@ export function TraiteurDetailPage() {
   const menuItems = PUBLIC_HIDDEN_PRODUCT_TRAITEURS.has(traiteur.name)
     ? []
     : databaseMenuItems.length > 0
-      ? databaseMenuItems
+      ? databaseMenuItems.filter((item) => isUsableThumbnail(item.image))
       : (traiteur.menuItems || []).filter((item) => isUsableThumbnail(item.image));
   const isChefMada = traiteur.slug === 'chef-a-mada';
   const showMadaBadge = MADA_BADGE_TRAITEURS.has(traiteur.name);

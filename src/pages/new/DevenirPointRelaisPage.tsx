@@ -10,26 +10,30 @@ export function DevenirPointRelaisPage() {
   const [form, setForm] = useState({ business_name: '', manager_name: '', phone: '', whatsapp: '', email: '', commune: '', address: '', opening_hours: '', capacity: '' });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const whatsappUrl = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(['Bonjour, je souhaite devenir point relais DELIKREOL.', ...Object.entries(form).filter(([,v]) => v.trim()).map(([k,v]) => `${k}: ${v}`)].join('\n'))}`;
 
   const handleChange = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
-    if (!form.business_name || !form.phone || !form.commune) { setError('Nom, téléphone et commune requis'); return; }
+    if (form.business_name.trim().length < 2 || form.manager_name.trim().length < 2 || !form.phone || !form.commune) { setError('Nom de l’établissement, responsable, téléphone et commune requis'); return; }
     if (!validateMartiniquePhone(form.phone)) { setError('Téléphone Martinique invalide (0696/0697)'); return; }
+    setSubmitting(true);
     try {
       const { supabase } = await import('../../lib/supabase');
       if (supabase) {
-        const { error: dbErr } = await supabase.from('relay_point_applications').insert([{ ...form }]);
+        const { error: dbErr } = await supabase.from('relay_point_applications').insert([{ ...form, business_name: form.business_name.trim(), manager_name: form.manager_name.trim(), place_name: form.business_name.trim(), owner_name: form.manager_name.trim() }]);
         if (dbErr) throw dbErr;
       } else throw new Error('supabase non disponible');
+      setSent(true);
     } catch {
-      const existing = JSON.parse(localStorage.getItem('delikreol_relay_applications') || '[]');
-      existing.push({ ...form, id: crypto.randomUUID(), status: 'candidat', created_at: new Date().toISOString() });
-      localStorage.setItem('delikreol_relay_applications', JSON.stringify(existing));
+      setError('Votre candidature n’a pas été enregistrée. Transmettez-la directement par WhatsApp.');
+    } finally {
+      setSubmitting(false);
     }
-    setSent(true);
   };
 
   const controlClass = 'w-full min-h-11 rounded-xl border border-input bg-white px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
@@ -56,7 +60,7 @@ export function DevenirPointRelaisPage() {
         <div className="mb-8 flex flex-wrap gap-3"><Link to="/connexion?next=/espace-relais" className="rounded-xl border border-primary/30 px-4 py-2 text-sm font-bold text-primary">Déjà partenaire ? Se connecter</Link><Link to="/devenir-partenaire#parcours-reseau" className="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground">Voir les autres parcours</Link></div>
         <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
           <div><label className="mb-1 block text-sm font-semibold">Nom de l'établissement *</label><input value={form.business_name} onChange={e => handleChange('business_name', e.target.value)} className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Responsable</label><input value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} /></div>
+          <div><label className="mb-1 block text-sm font-semibold">Responsable *</label><input required value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} /></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label className="mb-1 block text-sm font-semibold">Téléphone *</label><input value={form.phone} onChange={e => handleChange('phone', e.target.value)} placeholder="0696 XX XX XX" className={controlClass} /></div>
             <div><label className="mb-1 block text-sm font-semibold">WhatsApp</label><input value={form.whatsapp} onChange={e => handleChange('whatsapp', e.target.value)} placeholder="0696..." className={controlClass} /></div>
@@ -72,7 +76,8 @@ export function DevenirPointRelaisPage() {
           <div><label className="mb-1 block text-sm font-semibold">Horaires d'ouverture</label><input value={form.opening_hours} onChange={e => handleChange('opening_hours', e.target.value)} placeholder="ex : Lun-Sam 8h-19h" className={controlClass} /></div>
           <div><label className="mb-1 block text-sm font-semibold">Capacité (colis/jour)</label><input value={form.capacity} onChange={e => handleChange('capacity', e.target.value)} placeholder="ex : 30" className={controlClass} /></div>
           {error && <p className="text-sm font-semibold text-destructive" role="alert">{error}</p>}
-          <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-primary to-accent px-5 py-3 font-bold text-white shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Envoyer ma candidature</button>
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="block text-sm font-bold text-success underline">Transmettre ma candidature sur WhatsApp</a>
+          <button type="submit" disabled={submitting} className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-primary to-accent px-5 py-3 font-bold text-white shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Envoyer ma candidature</button>
         </form>
       </div>
     </Layout>

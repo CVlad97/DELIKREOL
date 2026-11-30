@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isUsableThumbnail,
   inferImageKindFromPath,
   inferProductImageKind,
   resolveProductThumbnail,
 } from './catalogImageResolver';
 
 describe('catalogImageResolver', () => {
+  it('rejects empty and explicit placeholder images from public listings', () => {
+    for (const src of [null, undefined, '', '  ', '/vignettes/photo-prochainement.svg', '/photo-a-confirmer.jpg', '/placeholder.png']) expect(isUsableThumbnail(src)).toBe(false);
+    expect(isUsableThumbnail('/vendors/ninice/gallery-01.jpg')).toBe(true);
+  });
   it('renders verified Save Peyi dishes as food photography', () => {
     const input = {
       src: '/vendors/save-peyia/drive-reimport/IMG-20260710-WA0005.jpg',

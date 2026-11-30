@@ -26,6 +26,7 @@ import {
   formatEuro,
   traiteurSpaces,
 } from '../../data/traiteurs';
+import { isUsableThumbnail } from '../../services/catalogImageResolver';
 import { trackPublicView } from '../../services/metricsService';
 import { setPageMeta } from '../../services/seo';
 import { calculateDistanceKm, type Coords } from '../../services/geolocation';
@@ -122,7 +123,7 @@ export default function HomePage() {
 
   const productsNow = useMemo(() => {
     const visible = mockProducts.filter(
-      (product) => product.available && !PUBLIC_HIDDEN_PRODUCT_TRAITEURS.has(product.vendor) && product.image
+      (product) => product.available && !PUBLIC_HIDDEN_PRODUCT_TRAITEURS.has(product.vendor) && isUsableThumbnail(product.image)
     );
     const normalizedCommune = selectedCommune.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const selectedOrigin = geoPosition ?? (selectedCommune ? (() => {
