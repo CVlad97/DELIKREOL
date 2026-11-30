@@ -17,14 +17,15 @@ export function DevenirPointRelaisPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
-    if (!form.business_name || !form.phone || !form.commune) { setError('Nom, téléphone et commune requis'); return; }
+    if (form.business_name.trim().length < 2 || form.manager_name.trim().length < 2 || !form.phone || !form.commune) { setError('Nom de l’établissement, responsable, téléphone et commune requis'); return; }
     if (!validateMartiniquePhone(form.phone)) { setError('Téléphone Martinique invalide (0696/0697)'); return; }
     setSubmitting(true);
     try {
       const { supabase } = await import('../../lib/supabase');
       if (supabase) {
-        const { error: dbErr } = await supabase.from('relay_point_applications').insert([{ ...form }]);
+        const { error: dbErr } = await supabase.from('relay_point_applications').insert([{ ...form, business_name: form.business_name.trim(), manager_name: form.manager_name.trim(), place_name: form.business_name.trim(), owner_name: form.manager_name.trim() }]);
         if (dbErr) throw dbErr;
       } else throw new Error('supabase non disponible');
       setSent(true);
@@ -59,7 +60,7 @@ export function DevenirPointRelaisPage() {
         <div className="mb-8 flex flex-wrap gap-3"><Link to="/connexion?next=/espace-relais" className="rounded-xl border border-primary/30 px-4 py-2 text-sm font-bold text-primary">Déjà partenaire ? Se connecter</Link><Link to="/devenir-partenaire#parcours-reseau" className="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground">Voir les autres parcours</Link></div>
         <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
           <div><label className="mb-1 block text-sm font-semibold">Nom de l'établissement *</label><input value={form.business_name} onChange={e => handleChange('business_name', e.target.value)} className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Responsable</label><input value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} /></div>
+          <div><label className="mb-1 block text-sm font-semibold">Responsable *</label><input required value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} /></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label className="mb-1 block text-sm font-semibold">Téléphone *</label><input value={form.phone} onChange={e => handleChange('phone', e.target.value)} placeholder="0696 XX XX XX" className={controlClass} /></div>
             <div><label className="mb-1 block text-sm font-semibold">WhatsApp</label><input value={form.whatsapp} onChange={e => handleChange('whatsapp', e.target.value)} placeholder="0696..." className={controlClass} /></div>

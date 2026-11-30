@@ -9,10 +9,12 @@ for (const success of [true, false]) {
     });
     await page.goto('/devenir-point-relais');
     await page.locator('form input').nth(0).fill('RELAIS TEST NON ENREGISTRE');
+    await page.locator('form input').nth(1).fill('Responsable Test');
     await page.locator('form input').nth(2).fill('0696123456');
     await page.locator('form select').selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Envoyer ma candidature' }).click();
     await expect.poll(() => payload).toBeTruthy();
+    expect(payload).toEqual([expect.objectContaining({ place_name: 'RELAIS TEST NON ENREGISTRE', owner_name: 'Responsable Test' })]);
     if (success) {
       await expect(page.getByRole('heading', { name: 'Merci pour votre candidature' })).toBeVisible();
     } else {
