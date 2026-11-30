@@ -1,3 +1,4 @@
+import { PARTNER_IDENTITY_FILES } from '../../data/partnerIdentity';
 import { langousteHouseGallery } from '../../data/langousteHouseGallery';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -29,14 +30,6 @@ import { getVendorBySlug } from '../../services/vendorsService';
 import { socialLabel, type SocialLinkSet } from '../../utils/socialLinks';
 import type { Product } from '../../types';
 
-// Identités réellement présentes dans le dépôt ; ne jamais attribuer un logo fictif.
-const VERIFIED_PARTNER_LOGO_FILES: Record<string, string> = {
-  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
-  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
-  'sweet-family-traiteur-orianne': 'vendors/sweet-family/identite-extraite-menu-20260627.webp',
-  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
-  'chef-a-mada': 'vendors/chef-a-mada/logo.jpg',
-};
 const PARTNER_SIGNATURE_STYLES: Record<string, string> = {
   'les-delices-de-ninice': 'border-[#d48f32] bg-[#5d154b]',
   'saveurs-dafrique': 'border-[#c88c43] bg-[#482719]',
@@ -200,7 +193,7 @@ export function TraiteurDetailPage() {
   const isChefMada = traiteur.slug === 'chef-a-mada';
   const showMadaBadge = MADA_BADGE_TRAITEURS.has(traiteur.name);
   const isLangousteHouse = traiteur.slug === 'langouste-house';
-  const identityLogoFile = VERIFIED_PARTNER_LOGO_FILES[traiteur.slug] || null;
+  const identityLogoFile = PARTNER_IDENTITY_FILES[traiteur.slug] || null;
   const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
   const langousteCaptions = langousteHouseGallery.map(({ caption }) => caption);
   const isGouteMwen = traiteur.slug === 'goute-mwen';
