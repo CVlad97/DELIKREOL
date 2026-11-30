@@ -1,3 +1,4 @@
+import { partnerIdentityUrl } from '../../data/partnerIdentity';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Locate, MapPin, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -20,20 +21,6 @@ const MADA_BADGE_TRAITEURS = new Set([
 
 function hasMadaBadge(name: string) {
   return MADA_BADGE_TRAITEURS.has(name);
-}
-
-// Only use an actual partner logo when the partner asset exists.
-// Do not display DeliKreol branding as though it were a partner logo.
-function getLogoForTraiteur(slug: string): string | null {
-  const logos: Record<string, string> = {
-    'chef-a-mada': 'vendors/chef-a-mada/logo.jpg',
-    'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
-    'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
-    'sweet-family-traiteur-orianne': 'vendors/sweet-family/identite-extraite-menu-20260627.webp',
-    'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
-  };
-  const file = logos[slug];
-  return file ? `${import.meta.env.BASE_URL}${file}` : null;
 }
 
 // Couleurs distinctes, photos existantes et logos fournis. Aucune création de marque.
@@ -207,12 +194,12 @@ export function TraiteursListPage() {
                   </div>
                 )}
                 <div className="relative z-10 mt-9 flex w-full max-w-[340px] flex-col items-center gap-3">
-                  {traiteur.name === 'Langouste House' || getLogoForTraiteur(traiteur.slug) ? (
+                  {traiteur.name === 'Langouste House' || partnerIdentityUrl(traiteur.slug) ? (
                     <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-white p-4 shadow-xl sm:h-44">
                       <img
                         loading="lazy"
                         decoding="async"
-                        src={traiteur.name === 'Langouste House' ? `${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg` : getLogoForTraiteur(traiteur.slug)!}
+                        src={traiteur.name === 'Langouste House' ? `${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg` : partnerIdentityUrl(traiteur.slug)!}
                         alt={`Identité visuelle de ${traiteur.name} issue des fichiers du partenaire`}
                         className="h-full w-full object-contain"
                       />

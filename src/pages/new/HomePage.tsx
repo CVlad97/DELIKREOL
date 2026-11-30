@@ -1,3 +1,4 @@
+import { partnerIdentityUrl } from '../../data/partnerIdentity';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -54,13 +55,6 @@ function publicAsset(path: string) {
   return `${base}${path.replace(/^\//, '')}`;
 }
 
-// Only display a brand logo when an identifiable asset exists in the public catalogue.
-function partnerBrandLogo(name: string): string | null {
-  if (name === 'Les Delices de Ninice') return publicAsset('vendors/ninice/logo-les-delices-de-ninice.webp');
-  if (name === 'Chef à Mada') return publicAsset('vendors/chef-a-mada/logo.jpg');
-  return null;
-}
-
 function safeImage(src?: string | null) {
   return src || publicAsset('branding/hero-tropical.png');
 }
@@ -103,7 +97,7 @@ export default function HomePage() {
       .filter((partner): partner is NonNullable<typeof partner> => Boolean(partner))
       .concat(filtered.filter((partner) => !HOME_PARTNER_ORDER.includes(partner.name)));
 
-    if (!selectedOrigin) return ordered.slice(0, 5);
+    if (!selectedOrigin) return ordered;
     return [...ordered].sort((a, b) => {
       const aPoint = a.latitude != null && a.longitude != null
         ? { latitude: a.latitude, longitude: a.longitude }
@@ -114,7 +108,7 @@ export default function HomePage() {
       const aDistance = aPoint ? calculateDistanceKm(selectedOrigin, aPoint) : Number.POSITIVE_INFINITY;
       const bDistance = bPoint ? calculateDistanceKm(selectedOrigin, bPoint) : Number.POSITIVE_INFINITY;
       return aDistance - bDistance;
-    }).slice(0, 5);
+    });
   }, [geoPosition, selectedCommune]);
 
   const spotlightPartner = useMemo(() => {
@@ -395,7 +389,7 @@ export default function HomePage() {
                 <h2 className="text-3xl font-black text-[#1e1d1a] sm:text-4xl">Nos traiteurs partenaires</h2>
                 <p className="mt-1 text-lg font-semibold text-[#6c6157]">Des artisans locaux, passionnés et engagés</p>
               </div>
-              <Link to="/traiteurs" className="hidden items-center gap-2 text-sm font-black text-[#cc460f] sm:inline-flex">
+              <Link to="/traiteurs" className="inline-flex items-center gap-2 text-sm font-black text-[#cc460f]">
                 Voir tous les traiteurs <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -412,9 +406,9 @@ export default function HomePage() {
                     <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-black text-[#1e1d1a] shadow-sm">
                       <MapPin className="h-3.5 w-3.5" /> {partner.commune || partner.zone}
                     </span>
-                    {partnerBrandLogo(partner.name) ? (
+                    {partnerIdentityUrl(partner.slug) ? (
                       <span className="absolute bottom-3 right-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-2 shadow-xl" aria-label={`Logo de ${partner.name}`}>
-                        <img src={partnerBrandLogo(partner.name)!} alt={`Logo officiel ${partner.name}`} className="h-full w-full object-contain" loading="lazy" />
+                        <img src={partnerIdentityUrl(partner.slug)!} alt={`Identité visuelle de ${partner.name}`} className="h-full w-full object-contain" loading="lazy" />
                       </span>
                     ) : (
                       <span className="absolute bottom-3 right-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-white bg-[#173f32] px-1 text-center text-xl font-black text-white shadow-xl" aria-label={`Identité visuelle de ${partner.name}`}>
@@ -469,7 +463,7 @@ export default function HomePage() {
                   <h2 className="text-3xl font-black text-[#1e1d1a]">À commander maintenant</h2>
                   <p className="text-base font-semibold text-[#6c6157]">Les meilleures ventes et plats disponibles dès le haut de page</p>
                 </div>
-                <Link to="/catalogue" className="hidden items-center gap-2 text-sm font-black text-[#cc460f] sm:inline-flex">
+                <Link to="/catalogue" className="inline-flex items-center gap-2 text-sm font-black text-[#cc460f]">
                   Voir tout le catalogue <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
