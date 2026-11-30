@@ -27,6 +27,7 @@ const PLACEHOLDER_TOKENS = [
   'image-non-disponible',
   'image_non_disponible',
   'placeholder',
+  'photo-prochainement',
 ];
 
 export function publicAsset(relativePath: string): string {
@@ -46,7 +47,7 @@ function isPlaceholderImage(src?: string | null): boolean {
 
 export function isUsableThumbnail(src?: string | null): src is string {
   const value = src?.trim();
-  return Boolean(value);
+  return Boolean(value) && !isPlaceholderImage(value);
 }
 
 function normalize(value?: string | null): string {
