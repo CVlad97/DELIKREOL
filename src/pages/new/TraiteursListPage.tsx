@@ -39,7 +39,6 @@ const PARTNER_CARD_COLORS: Record<string, string> = {
 function getPartnerCardCover(traiteur: (typeof traiteurSpaces)[number]): string | null {
   // Le jeu Gouté Mwen est identifié comme illustré par IA : ne pas le faire passer pour une photo réelle.
   if (traiteur.slug === 'goute-mwen') return null;
-  if (traiteur.slug === 'saveurs-dafrique') return traiteur.galleryImages?.[0] ?? null;
   return traiteur.heroImage || traiteur.galleryImages?.[0] || null;
 }
 
@@ -183,8 +182,8 @@ export function TraiteursListPage() {
               className="card group block overflow-hidden rounded-2xl border border-border bg-card shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-warm"
             >
               <div className={`relative isolate flex min-h-[220px] flex-col items-center justify-center overflow-hidden bg-gradient-to-br px-5 py-7 sm:min-h-[240px] ${cardColors}`}>
-                {coverImage && <img loading="lazy" decoding="async" src={coverImage} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                {coverImage && <img loading="lazy" decoding="async" src={coverImage} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75" />}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
                 <div className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
                   {isVerified ? 'Partenaire référencé' : 'Informations à confirmer'}
                 </div>
@@ -272,7 +271,7 @@ export function TraiteursListPage() {
                       alt={`Photographie de la vitrine ${traiteur.name}`}
                       className="h-44 w-full object-cover object-center sm:h-48"
                     />
-                    <p className="px-3 py-2 text-[11px] text-muted-foreground">Photo du partenaire — visuel à confirmer</p>
+                    <p className="px-3 py-2 text-[11px] text-muted-foreground">{traiteur.slug === 'goute-mwen' ? 'Illustration fournie · IA' : 'Visuel du partenaire — à confirmer'}</p>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-3">

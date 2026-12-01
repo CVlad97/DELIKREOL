@@ -197,17 +197,14 @@ export function TraiteurDetailPage() {
   const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
   const langousteCaptions = langousteHouseGallery.map(({ caption }) => caption);
   const isGouteMwen = traiteur.slug === 'goute-mwen';
-  const useContainedHero = isGouteMwen;
+  const useContainedHero = isGouteMwen || isChefMada;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
   const galleryImages = uniqueImages([
     traiteur.heroImage,
     ...(traiteur.galleryImages || []),
     ...menuItems.map((item) => item.image),
   ]);
-  const legacyHeroSuffix = `/hero.${'jpg'}`;
-  const heroImage = isGouteMwen
-    ? firstProductImage || galleryImages.find((image) => !image.endsWith(legacyHeroSuffix)) || traiteur.heroImage
-    : traiteur.heroImage || firstProductImage || traiteur.galleryImages?.[0];
+  const heroImage = traiteur.heroImage || firstProductImage || galleryImages[0];
   const partnerFallback = heroImage || traiteur.galleryImages?.[0] || traiteur.portraitImage || getThumbnailPlaceholder();
   const isVerified = traiteur.status === 'public confirmé';
   const visibleStartingAt = menuItems.length
@@ -269,7 +266,8 @@ export function TraiteurDetailPage() {
                 <ChefHat className="h-24 w-24 text-white/20" aria-hidden="true" />
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+            {isGouteMwen && <span className="absolute right-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-800">Illustration fournie · IA</span>}
             <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {isVerified && (

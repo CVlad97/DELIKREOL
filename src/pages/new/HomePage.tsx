@@ -407,7 +407,7 @@ export default function HomePage() {
                       <MapPin className="h-3.5 w-3.5" /> {partner.commune || partner.zone}
                     </span>
                     {partnerIdentityUrl(partner.slug) ? (
-                      <span className="absolute bottom-3 right-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-2 shadow-xl" aria-label={`Logo de ${partner.name}`}>
+                      <span className="absolute bottom-3 right-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-2 shadow-xl" aria-label={`Logo de ${partner.name}`}>
                         <img src={partnerIdentityUrl(partner.slug)!} alt={`Identité visuelle de ${partner.name}`} className="h-full w-full object-contain" loading="lazy" />
                       </span>
                     ) : (
@@ -418,8 +418,9 @@ export default function HomePage() {
                   </div>
                   <div className="p-5 pt-7">
                     <h3 className="text-xl font-black tracking-tight text-[#173f32] transition group-hover:text-[#cc460f]">{partner.name}</h3>
-                    <p className="mt-1 min-h-[44px] text-sm font-semibold leading-relaxed text-[#6c6157]">{partner.offer}</p>
-                    <p className="mt-4 text-sm font-black text-[#cc460f]">À partir de {formatEuro(partner.startingAt || 6)}</p>
+                    <p className="mt-1 min-h-[44px] line-clamp-2 text-sm font-semibold leading-relaxed text-[#6c6157]">{partner.offer}</p>
+                    {partner.slug === 'goute-mwen' && <p className="mt-1 text-xs text-[#6c6157]">Illustration fournie · IA</p>}
+                    <p className="mt-4 text-sm font-black text-[#cc460f]">{partner.startingAt > 0 ? `À partir de ${formatEuro(partner.startingAt)}` : 'Sur devis'}</p>
                   </div>
                 </Link>
               ))}
