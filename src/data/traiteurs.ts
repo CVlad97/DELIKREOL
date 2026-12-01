@@ -64,29 +64,17 @@ const allPartnerProfiles: PartnerProfile[] = [...partnerProfiles, ...additionalP
 export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco']);
 export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco']);
 
+const optimizedCoverSlugs = new Set([
+  'cocos-food', 'les-delices-de-ninice', 'snack-save-peyia',
+  'saveurs-dafrique', 'sweet-family-traiteur-orianne', 'goute-mwen', 'langouste-house',
+]);
+
 function resolveHeroImage(name: string) {
-  if (name === 'Langouste House') return assetFromPublic('vendors/langouste-house/restaurant.jpg');
-  if (name === "Coco's Food") {
-    return driveReimportGalleries.coco[0] ?? cocoFoodAssets.hero;
+  const slug = normalizeSpaceSlug(name);
+  if (optimizedCoverSlugs.has(slug)) {
+    return assetFromPublic(`vendors/optimized-covers/${slug}.webp`);
   }
-  if (name === "Saveurs d'Afrique") {
-    return assetFromPublic('vendors/saveurs-afrique/logo-officiel-20261123.jpg');
-  }
-  if (name.startsWith('Snack Savè Peyi')) {
-    return driveReimportGalleries.savePeyia[0] ?? null;
-  }
-  if (name === 'Les Delices de Ninice') {
-    return driveReimportGalleries.ninice[0] ?? null;
-  }
-  if (name === 'Sweet Family Traiteur Orianne') {
-    return driveReimportGalleries.sweetFamily[0] ?? null;
-  }
-  if (name === 'Gouté Mwen') {
-    return driveReimportGalleries.gouteMwen[0] ?? null;
-  }
-  if (name === 'Chef à Mada') {
-    return assetFromPublic('vendors/chef-a-mada/logo.jpg');
-  }
+  if (name === 'Chef à Mada') return assetFromPublic('vendors/chef-a-mada/logo.jpg');
   return mockProducts.find((product) => product.vendor === name && product.image)?.image ?? null;
 }
 
