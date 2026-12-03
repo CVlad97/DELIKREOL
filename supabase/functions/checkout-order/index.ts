@@ -87,6 +87,7 @@ function resolveAllowedPaymentProviders(): Set<string> {
   const providers = new Set(BASE_PAYMENT_PROVIDERS);
   if (Deno.env.get("ENABLE_CRYPTO_PAYMENT") === "true") providers.add("crypto_wallet");
   if (Deno.env.get("ENABLE_EXTERNAL_PAYMENT_LINK") === "true") providers.add("external_payment_link");
+  if (Deno.env.get("ENABLE_SUMUP_PAYMENT") === "true") providers.add("sumup");
   return providers;
 }
 
@@ -436,7 +437,8 @@ Deno.serve(async (req: Request) => {
 
     let partnerNotificationQueued = false;
     let partnerNotificationError: string | null = null;
-    if (partnerPhone) {
+    // A redirect to a SumUp checkout is not proof of payment.
+    if (partnerPhone && paymentProvider !== "sumup") {
       const testMarker = securedNotes.toUpperCase().includes("TEST TECHNIQUE") ? " · TEST TECHNIQUE — NE PAS PRÉPARER" : "";
       const partnerMessage = `DELIKREOL · Nouvelle commande ${order.order_number} · ${(totalCents / 100).toFixed(2)} € · ${delivery.type === "pickup" ? "retrait" : delivery.type === "relay_point" ? "point relais" : "livraison"}${testMarker}. Ouvrez votre espace DELIKREOL pour accepter ou refuser.`;
       const { error: notificationError } = await admin.from("partner_notifications").insert({

@@ -344,9 +344,6 @@ export default function CartPage() {
  const idempotencyKey = getStableCheckoutIdempotencyKey(provider, fingerprint);
  const provisionalOrderNumber = generateOrderId();
  const paymentReference = buildPaymentReference(provisionalOrderNumber, provider);
- // checkout-order n'accepte pas encore SumUp comme provider initial. On crée d'abord
- // la commande en attente, puis create-sumup-checkout bascule atomiquement le paiement sur SumUp.
- const orderProvider: PaymentProviderId = provider === 'sumup' ? 'cash_on_delivery' : provider;
  const { data, error } = await supabase.functions.invoke('checkout-order', {
  body: {
  idempotency_key: idempotencyKey,
@@ -361,7 +358,7 @@ export default function CartPage() {
  email,
  notes,
  creneaux: getCreneauText(),
- payment_provider: orderProvider,
+ payment_provider: provider,
  payment_reference: paymentReference,
  payment_external_id: paymentExternalId.trim() || undefined,
  payment_proof_url: paymentProofUrl.trim() || undefined,
