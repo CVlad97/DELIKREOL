@@ -121,7 +121,6 @@ const pilotVendors: PilotVendorSeed[] = [
     description: 'Partenaire pilote. Spécialités en cours d’intégration.',
     product_name: 'Spécialités Les Délices de Ninice',
     product_description: 'Carte en cours d’intégration. Prix à confirmer.',
-    product_image: 'vendors/ninice/ninice-00-card.jpg',
   },
   {
     business_name: "Saveurs d'Afrique",

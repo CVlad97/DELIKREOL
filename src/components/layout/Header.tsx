@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ShoppingCart,
+  Moon,
+  Sun,
   Menu,
   X,
   MessageCircle,
@@ -16,6 +18,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { LanguageSwitcher } from '../LanguageSwitcher';
+import { useTheme } from '../../contexts/ThemeContext';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -98,6 +101,8 @@ const secondaryNavItems: NavItem[] = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [brandMarket, setBrandMarket] = useState<BrandMarket>(() => readStoredMarket());
+  const { theme, toggleTheme } = useTheme();
+  const themeButton = <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'} aria-pressed={theme === 'dark'} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground focus-visible:ring-2 focus-visible:ring-ring">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>;
   const { itemCount } = useCart();
   const { user, profile } = useAuth();
   const location = useLocation();
@@ -280,7 +285,7 @@ export function Header() {
           </Link>
 
           <div className="flex min-w-0 items-center justify-self-end gap-2">
-            <LanguageSwitcher />
+            {themeButton}<LanguageSwitcher />
 
             <Link
               to={accountTarget}
@@ -331,7 +336,7 @@ export function Header() {
 
             <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border-strong/40 bg-card px-3 py-2">
               <span className="text-sm font-bold text-foreground">{t('common.language')}</span>
-              <LanguageSwitcher />
+              {themeButton}<LanguageSwitcher />
             </div>
 
             <div className="space-y-1 pt-1">
