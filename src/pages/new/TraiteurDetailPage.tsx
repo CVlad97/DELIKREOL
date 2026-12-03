@@ -176,7 +176,8 @@ export function TraiteurDetailPage() {
     );
   }
 
-  const databaseMenuItems = liveProducts.map((product) => ({
+  const isNinice = traiteur.slug === 'les-delices-de-ninice';
+  const databaseMenuItems = liveProducts.filter((product) => !isNinice || !/ninice-00-(card|showcase|thumb)|spécialités les délices de ninice/i.test(`${product.image_url || ''} ${product.name}`)).map((product) => ({
     name: product.name,
     description: product.description,
     category: product.category,
@@ -197,14 +198,14 @@ export function TraiteurDetailPage() {
   const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
   const langousteCaptions = langousteHouseGallery.map(({ caption }) => caption);
   const isGouteMwen = traiteur.slug === 'goute-mwen';
-  const useContainedHero = isGouteMwen || isChefMada;
+  const useContainedHero = isGouteMwen || isChefMada || isNinice;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
   const galleryImages = uniqueImages([
     traiteur.heroImage,
     ...(traiteur.galleryImages || []),
     ...menuItems.map((item) => item.image),
   ]);
-  const heroImage = traiteur.heroImage || firstProductImage || galleryImages[0];
+  const heroImage = isNinice ? `${import.meta.env.BASE_URL}vendors/ninice/logo-les-delices-de-ninice.webp` : traiteur.heroImage || firstProductImage || galleryImages[0];
   const partnerFallback = heroImage || traiteur.galleryImages?.[0] || traiteur.portraitImage || getThumbnailPlaceholder();
   const isVerified = traiteur.status === 'public confirmé';
   const visibleStartingAt = menuItems.length

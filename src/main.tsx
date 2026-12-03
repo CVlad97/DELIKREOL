@@ -5,6 +5,7 @@ import './leaflet.css';
 import './index.css';
 import './bankable-fixes.css';
 import './image-color-fidelity.css';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AppRouter } from './router';
 import { clearLegacyImageCaches } from './services/cacheMaintenance';
 import { installNativeImageFallbacks } from './services/nativeImageFallback';
@@ -46,7 +47,7 @@ function renderApp() {
   root.render(
     <StrictMode>
       <Suspense fallback={<Loader />}>
-        <AppRouter />
+        <ThemeProvider><AppRouter /></ThemeProvider>
       </Suspense>
     </StrictMode>,
   );
