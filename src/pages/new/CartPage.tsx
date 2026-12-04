@@ -59,6 +59,10 @@ const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = 'delikreol_checkout_idempotency_v1';
 const LAST_WHATSAPP_ORDER_STORAGE_KEY = 'delikreol_last_whatsapp_order_v1';
 const RELAY_POINTS_ENABLED = import.meta.env.VITE_ENABLE_RELAY_POINTS === 'true';
 const LIVE_DELIVERY_ENABLED = import.meta.env.VITE_ENABLE_LIVE_DELIVERY === 'true';
+const ACTIVE_DELIVERY_COMMUNES = (import.meta.env.VITE_ACTIVE_DELIVERY_COMMUNES || '').split(',').map(normalizeCommuneQuery).filter(Boolean);
+export function isDeliveryZoneAvailable(commune: string, enabled: boolean, zones: string[]) {
+ return enabled && !!commune.trim() && zones.includes(normalizeCommuneQuery(commune));
+}
 
 interface PreparedWhatsAppOrder {
  orderNumber: string;
@@ -229,6 +233,8 @@ export default function CartPage() {
  const [communeSuggestions, setCommuneSuggestions] = useState<string[]>([]);
  const [showSuggestions, setShowSuggestions] = useState(false);
  const [mode, setMode] = useState<'retrait' |'relais' |'livraison'>('retrait');
+ const deliveryAvailable = isDeliveryZoneAvailable(commune, LIVE_DELIVERY_ENABLED, ACTIVE_DELIVERY_COMMUNES);
+ useEffect(() => { if (mode === 'livraison' && !deliveryAvailable) setMode('retrait'); }, [mode, deliveryAvailable]);
  const [selectedCreneaux, setSelectedCreneaux] = useState<string[]>([]);
  const [autreCreneau, setAutreCreneau] = useState('');
  const [notes, setNotes] = useState('');
@@ -388,6 +394,7 @@ export default function CartPage() {
  };
 
  const validateOrderForm = () => {
+ if (mode === 'livraison' && !deliveryAvailable) { showError('Livraison indisponible dans cette commune. Choisissez le Click & Collect.'); return false; }
  // Panier vide
  if (items.length === 0) {
  showError('Votre panier est vide. Ajoutez un plat avant de préparer une demande.');
@@ -1064,7 +1071,7 @@ export default function CartPage() {
  }`}
  >
  <Store className="w-4 h-4" />
- Retrait {total > 0 ? `${total.toFixed(2).replace('.',',')} €` :''}
+ Click & Collect {total > 0 ? `${total.toFixed(2).replace('.',',')} €` :''}
  </button>
  <button
  disabled={!RELAY_POINTS_ENABLED}
@@ -1079,8 +1086,8 @@ export default function CartPage() {
  {RELAY_POINTS_ENABLED ? 'Relais +2,50€' : 'Relais bientôt'}
  </button>
  <button
- disabled={!LIVE_DELIVERY_ENABLED}
- onClick={() => { if (LIVE_DELIVERY_ENABLED) setMode('livraison'); }}
+ disabled={!deliveryAvailable}
+ onClick={() => { if (deliveryAvailable) setMode('livraison'); }}
  className={`flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
  mode ==='livraison'
  ?'bg-primary text-white shadow-md'
@@ -1088,11 +1095,11 @@ export default function CartPage() {
  }`}
  >
  <Truck className="w-4 h-4" />
- {LIVE_DELIVERY_ENABLED ? 'Livraison +4€' : 'Livraison bientôt'}
+ {deliveryAvailable ? 'Livraison +4€' : 'Livraison indisponible'}
  </button>
  </div>
- {!RELAY_POINTS_ENABLED && !LIVE_DELIVERY_ENABLED && (
- <p className="mt-2 text-xs font-semibold text-amber-800">Pilote en cours : retrait chez le traiteur uniquement. Livraison et relais seront activés dès validation des partenaires logistiques.</p>
+ {!deliveryAvailable && (
+ <p className="mt-2 text-xs font-semibold text-amber-800">Click & Collect disponible chez le traiteur. La livraison est proposée uniquement dans les communes couvertes par notre réseau actif.</p>
  )}
  </div>
 
