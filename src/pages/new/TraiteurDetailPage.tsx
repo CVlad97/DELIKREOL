@@ -108,7 +108,7 @@ export function TraiteurDetailPage() {
 
     void getVendorBySlug(slug)
       .then(({ vendor }) => {
-        if (active) setTraiteur(vendor || fallback);
+        if (active) setTraiteur(vendor && fallback ? { ...vendor, portraitImage: fallback.portraitImage } : vendor || fallback);
       })
       .finally(() => {
         if (active) setVendorLoading(false);
