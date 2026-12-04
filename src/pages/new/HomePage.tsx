@@ -370,16 +370,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="relative hidden min-h-[440px] items-end justify-end lg:flex">
-              <div className="absolute right-0 top-40 max-w-xs rounded-[2rem] bg-white/95 p-6 shadow-[0_20px_70px_rgba(70,38,15,0.2)] ring-1 ring-orange-100">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-[#d54510]"><ChefHat className="h-7 w-7" /></span>
-                  <p className="text-lg font-black leading-tight">Le goût<br />de chez nous</p>
-                </div>
-                <p className="text-sm font-semibold text-[#4b5f55]">
-                  Des plats préparés avec passion, par des artisans martiniquais.
-                </p>
-              </div>
+            <div className="relative hidden min-h-[440px] items-center justify-center lg:flex">
+              {nearbyProduct && <article className="w-full max-w-xl overflow-hidden rounded-[2rem] bg-[#173f32] p-3 text-white shadow-2xl">
+                <button type="button" className="relative block w-full overflow-hidden rounded-[1.5rem]" onClick={() => setZoomImage({src: safeImage(nearbyProduct.image), name: nearbyProduct.name})} aria-label={`Voir en gros plan ${nearbyProduct.name}`}>
+                  <img src={safeImage(nearbyProduct.image)} alt={nearbyProduct.name} className="aspect-[4/3] w-full object-cover" />
+                  <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-4 py-2 text-sm">Zoom +</span>
+                </button>
+                <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-sm text-white/80">{nearbyProduct.vendor}</p><h2 className="text-2xl font-black">{nearbyProduct.name}</h2></div><Link to={`/produit/${nearbyProduct.id}`} className="rounded-full bg-[#cc460f] px-4 py-3 font-bold text-white">{formatEuro(nearbyProduct.price)}</Link></div>
+                <div className="flex justify-center gap-3 pb-3"><button type="button" onClick={() => setNearbyProductIndex(i => (i + productsNow.length - 1) % productsNow.length)} aria-label="Plat précédent">←</button><button type="button" onClick={() => setCarouselPaused(v => !v)}>{carouselPaused ? 'Reprendre' : 'Pause'}</button><button type="button" onClick={() => setNearbyProductIndex(i => (i + 1) % productsNow.length)} aria-label="Plat suivant">→</button></div>
+              </article>}
             </div>
           </div>
         </div>
@@ -419,6 +418,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <div className="p-5 pt-7">
+                    {partner.portraitImage && <img src={partner.portraitImage} alt={`Portrait de ${partner.name}`} className="mb-3 h-16 w-16 rounded-full object-cover ring-2 ring-orange-100" loading="lazy" />}
                     <h3 className="text-xl font-black tracking-tight text-[#173f32] transition group-hover:text-[#cc460f]">{partner.name}</h3>
                     <p className="mt-1 min-h-[44px] line-clamp-2 text-sm font-semibold leading-relaxed text-[#6c6157]">{partner.offer}</p>
                     {partner.slug === 'goute-mwen' && <p className="mt-1 text-xs text-[#6c6157]">Illustration fournie · IA</p>}
