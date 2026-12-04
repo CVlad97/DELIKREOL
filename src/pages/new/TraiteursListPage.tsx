@@ -218,7 +218,7 @@ export function TraiteursListPage() {
                     />
                   )}
                 </div>
-                <div className="relative z-10 mt-4 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-foreground shadow-sm">
+                <div className="relative z-10 mt-4 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-neutral-900 shadow-sm">
                   {getStartingPrice(traiteur)}
                 </div>
               </div>

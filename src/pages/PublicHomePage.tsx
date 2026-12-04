@@ -1823,7 +1823,6 @@ export function PublicHomePage() {
  'langouste-house': 'vendors/langouste-house/bandeau-original.jpg',
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
- 'sweet-family-traiteur-orianne': 'vendors/sweet-family/identite-extraite-menu-20260627.webp',
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
  } as Record<string, string>)[space.slug] ? (
  <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-xl bg-white px-5 py-4 sm:min-h-48">
@@ -1831,7 +1830,6 @@ export function PublicHomePage() {
  'langouste-house': 'vendors/langouste-house/bandeau-original.jpg',
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
- 'sweet-family-traiteur-orianne': 'vendors/sweet-family/identite-extraite-menu-20260627.webp',
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
  } as Record<string, string>)[space.slug]}`} alt={`Logo ou identité transmise par ${space.name}`} className="max-h-36 w-full object-contain sm:max-h-40" />
  </div>
