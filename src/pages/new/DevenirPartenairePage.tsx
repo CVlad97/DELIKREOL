@@ -87,6 +87,41 @@ const BENEFITS = [
   },
 ];
 
+const STEPS = [
+  { title: 'Votre activité', text: 'Identité, contact et commune.' },
+  { title: 'Votre offre', text: 'Plats, horaires, retrait et zones.' },
+  { title: 'Validation', text: 'Étude par DELIKREOL puis accès à votre espace.' },
+];
+
+const cardClass = 'rounded-3xl border border-border/70 bg-card p-5 shadow-soft sm:p-6';
+const labelClass = 'block text-sm font-semibold text-foreground';
+const hintClass = 'text-xs leading-relaxed text-muted-foreground';
+const inputClass =
+  'min-h-12 w-full rounded-xl border border-input bg-background px-4 py-3 text-base text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm';
+const textareaClass = `${inputClass} resize-y`;
+const primaryButtonClass =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-soft transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
+const whatsappButtonClass =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-success px-6 py-3 text-sm font-bold text-success-foreground shadow-soft transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const secondaryButtonClass =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border-strong/60 bg-background px-6 py-3 text-sm font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
+function StepTitle({ step, id, title }: { step: number; id: string; title: string }) {
+  return (
+    <div className="mb-5 flex items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary ring-1 ring-primary/25">
+        {step}
+      </span>
+      <div>
+        <h2 id={id} className="text-base font-black tracking-tight text-foreground">
+          {title}
+        </h2>
+        <p className={hintClass}>Étape {step} sur 3</p>
+      </div>
+    </div>
+  );
+}
+
 export default function DevenirPartenairePage() {
   useEffect(() => { trackPublicView(); setPageMeta('Devenir partenaire — DeliKreol | Traiteur en Martinique', 'Rejoignez DeliKreol comme traiteur partenaire en Martinique. Visibilité, commandes, croissance.'); }, []);
   const [form, setForm] = useState<PartnerFormData>(initialFormData);
@@ -175,36 +210,33 @@ export default function DevenirPartenairePage() {
   if (submitted) {
     return (
       <Layout>
-        <div className="max-w-lg mx-auto text-center px-4 py-16 space-y-6">
-          <div className="inline-flex p-4 bg-green-100 text-green-600 rounded-full">
-            <CheckCircle2 size={48} />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground">Candidature enregistrée</h2>
-          <p className="text-muted-foreground leading-relaxed">
-            Votre candidature est enregistrée pour examen. L’activation de votre espace reste soumise à validation.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Statut : <span className="font-bold text-primary">en attente de validation</span>
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Vous pouvez compléter votre dossier ou contacter l’équipe pour préparer votre catalogue.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-            <a
-              href={whatsappUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold transition-colors"
-            >
-              <MessageCircle size={18} fill="white" />
-              Suivi par WhatsApp
-            </a>
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary text-primary-foreground rounded-xl font-bold transition-colors"
-            >
-              Retour à l'accueil
-            </Link>
+        <div className="mx-auto w-full max-w-lg px-4 pb-16 pt-10 text-center sm:pt-16">
+          <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-7 shadow-soft">
+            <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-success/15 blur-3xl" />
+            <div className="relative space-y-5">
+              <div className="mx-auto inline-flex rounded-2xl bg-success/10 p-4 text-success ring-1 ring-success/25">
+                <CheckCircle2 size={40} aria-hidden />
+              </div>
+              <h2 className="font-display text-2xl font-black tracking-tight text-foreground">Candidature enregistrée</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Votre candidature est enregistrée pour examen. L’activation de votre espace reste soumise à validation.
+              </p>
+              <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-bold text-foreground">
+                Statut : <span className="text-primary">en attente de validation</span>
+              </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Vous pouvez compléter votre dossier ou contacter l’équipe pour préparer votre catalogue.
+              </p>
+              <div className="space-y-2.5 pt-2">
+                <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={whatsappButtonClass}>
+                  <MessageCircle size={18} aria-hidden />
+                  Suivi par WhatsApp
+                </a>
+                <Link to="/" className={secondaryButtonClass}>
+                  Retour à l'accueil
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </Layout>
@@ -213,110 +245,146 @@ export default function DevenirPartenairePage() {
 
   return (
     <Layout>
-      <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
-        {/* Header */}
-        <div className="mb-8 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-bold uppercase tracking-wider">
-            <Store size={14} />
-            Rejoignez le réseau
+      <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-5 md:pt-10">
+        {/* En-tête */}
+        <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card/85 p-6 shadow-soft sm:p-8">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
+          <div className="relative space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <Store size={13} aria-hidden />
+              Rejoignez le réseau
+            </span>
+            <h1 className="font-display text-3xl font-black leading-[1.1] tracking-tight text-foreground sm:text-4xl">
+              Devenir partenaire
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Vous êtes traiteur, restaurateur ou producteur en Martinique ? Rejoignez DeliKreol et
+              donnez de la visibilité à votre savoir-faire. Nous nous occupons de la mise en avant,
+              des commandes et de la logistique.
+            </p>
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {['Candidature étudiée par DELIKREOL', 'Espace partenaire après validation', 'Suivi par WhatsApp'].map((chip) => (
+                <li key={chip} className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-[11px] font-semibold text-foreground">
+                  <CheckCircle2 size={12} className="text-primary" aria-hidden />
+                  {chip}
+                </li>
+              ))}
+            </ul>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">
-            Devenir partenaire
-          </h1>
-          <p className="text-muted-foreground leading-relaxed">
-            Vous êtes traiteur, restaurateur ou producteur en Martinique ? Rejoignez DeliKreol et
-            donnez de la visibilité à votre savoir-faire. Nous nous occupons de la mise en avant,
-            des commandes et de la logistique.
-          </p>
-        </div>
+        </header>
+
+        {/* Étapes */}
+        <ol className="mt-4 grid gap-2 sm:grid-cols-3" aria-label="Étapes de la candidature">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/70 p-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-black text-foreground">
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground">{step.title}</p>
+                <p className="text-[11px] leading-snug text-muted-foreground">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
         {/* Parcours réseau : chaque partenaire possède son inscription et son espace */}
-        <section className="mb-10 rounded-3xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-7" aria-labelledby="parcours-reseau">
-          <div className="mb-5">
-            <h2 id="parcours-reseau" className="text-xl font-black text-foreground">Choisissez votre parcours partenaire</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Les candidatures sont étudiées par DELIKREOL. Après validation, connectez-vous avec votre email pour accéder à votre espace.</p>
+        <section className="mt-8" aria-labelledby="parcours-reseau">
+          <div className="mb-4">
+            <h2 id="parcours-reseau" className="font-display text-xl font-black tracking-tight text-foreground">Choisissez votre parcours partenaire</h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Les candidatures sont étudiées par DELIKREOL. Après validation, connectez-vous avec votre email pour accéder à votre espace.</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-primary/25 bg-card p-4">
-              <div className="mb-3 flex items-center gap-2 text-primary"><Store size={20} /><h3 className="font-bold">Traiteur</h3></div>
-              <p className="mb-4 text-sm text-muted-foreground">Ajoutez vos plats, menus, sauces, garnitures et boissons.</p>
-              <div className="flex flex-wrap gap-2"><a href="#candidature-partenaire" className="rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">Candidater</a><Link to="/connexion?next=/espace-partenaire" className="rounded-xl border border-primary/30 px-3 py-2 text-xs font-bold text-primary">Se connecter</Link></div>
+              <div className="mb-2 flex items-center gap-2 text-primary"><Store size={19} aria-hidden /><h3 className="text-sm font-bold">Traiteur</h3></div>
+              <p className="mb-4 text-xs leading-relaxed text-muted-foreground">Ajoutez vos plats, menus, sauces, garnitures et boissons.</p>
+              <div className="flex flex-wrap gap-2">
+                <a href="#candidature-partenaire" className="inline-flex min-h-9 items-center justify-center rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition hover:brightness-95">Candidater</a>
+                <Link to="/connexion?next=/espace-partenaire" className="inline-flex min-h-9 items-center justify-center rounded-xl border border-primary/30 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/10">Se connecter</Link>
+              </div>
             </div>
             <div className="rounded-2xl border border-secondary/25 bg-card p-4">
-              <div className="mb-3 flex items-center gap-2 text-secondary"><Truck size={20} /><h3 className="font-bold">Livreur</h3></div>
-              <p className="mb-4 text-sm text-muted-foreground">Indiquez vos zones, votre véhicule et vos disponibilités.</p>
-              <div className="flex flex-wrap gap-2"><Link to="/devenir-livreur" className="rounded-xl bg-secondary px-3 py-2 text-xs font-bold text-secondary-foreground">Candidater</Link><Link to="/connexion?next=/espace-livreur" className="rounded-xl border border-secondary/30 px-3 py-2 text-xs font-bold text-secondary">Se connecter</Link></div>
+              <div className="mb-2 flex items-center gap-2 text-secondary"><Truck size={19} aria-hidden /><h3 className="text-sm font-bold">Livreur</h3></div>
+              <p className="mb-4 text-xs leading-relaxed text-muted-foreground">Indiquez vos zones, votre véhicule et vos disponibilités.</p>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/devenir-livreur" className="inline-flex min-h-9 items-center justify-center rounded-xl bg-secondary px-3 py-2 text-xs font-bold text-secondary-foreground transition hover:brightness-95">Candidater</Link>
+                <Link to="/connexion?next=/espace-livreur" className="inline-flex min-h-9 items-center justify-center rounded-xl border border-secondary/30 px-3 py-2 text-xs font-bold text-secondary transition hover:bg-secondary/10">Se connecter</Link>
+              </div>
             </div>
             <div className="rounded-2xl border border-success/25 bg-card p-4">
-              <div className="mb-3 flex items-center gap-2 text-success"><PackageCheck size={20} /><h3 className="font-bold">Point relais</h3></div>
-              <p className="mb-4 text-sm text-muted-foreground">Proposez votre commerce comme point de retrait.</p>
-              <div className="flex flex-wrap gap-2"><Link to="/devenir-point-relais" className="rounded-xl bg-success px-3 py-2 text-xs font-bold text-success-foreground">Candidater</Link><Link to="/connexion?next=/espace-relais" className="rounded-xl border border-success/30 px-3 py-2 text-xs font-bold text-success">Se connecter</Link></div>
+              <div className="mb-2 flex items-center gap-2 text-success"><PackageCheck size={19} aria-hidden /><h3 className="text-sm font-bold">Point relais</h3></div>
+              <p className="mb-4 text-xs leading-relaxed text-muted-foreground">Proposez votre commerce comme point de retrait.</p>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/devenir-point-relais" className="inline-flex min-h-9 items-center justify-center rounded-xl bg-success px-3 py-2 text-xs font-bold text-success-foreground transition hover:brightness-95">Candidater</Link>
+                <Link to="/connexion?next=/espace-relais" className="inline-flex min-h-9 items-center justify-center rounded-xl border border-success/30 px-3 py-2 text-xs font-bold text-success transition hover:bg-success/10">Se connecter</Link>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Benefits */}
-        <div className="grid sm:grid-cols-2 gap-4 mb-10">
+        {/* Bénéfices */}
+        <section className="mt-8 grid gap-2.5 sm:grid-cols-2" aria-label="Ce que vous apporte le réseau">
           {BENEFITS.map((b) => {
             const Icon = b.icon;
             return (
-              <div key={b.title} className="flex gap-3 p-4 bg-card rounded-xl border border-border">
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                  <Icon size={20} />
+              <div key={b.title} className="flex gap-3 rounded-2xl border border-border/70 bg-card p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon size={19} aria-hidden />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-foreground">{b.title}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{b.text}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{b.text}</p>
                 </div>
               </div>
             );
           })}
-        </div>
+        </section>
 
         {/* Forfaits partenaires */}
-        <div className="mb-10">
-          <h2 className="text-xl font-display font-bold mb-2">Forfaits DELIKREOL</h2>
-          <p className="text-sm text-muted-foreground mb-6">Pendant la phase pilote, envoyez vos corrections à DELIKREOL par WhatsApp. Nous les appliquons gratuitement avant publication. L'accès modification directe arrivera prochainement.</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border-2 border-success/40 bg-success/10 p-5 relative">
-              <div className="absolute -top-2.5 left-4 px-2 py-0.5 bg-success text-white text-[10px] font-bold rounded-full uppercase">Phase pilote</div>
-              <h3 className="font-bold text-lg mt-1">Accès autonome</h3>
-              <p className="text-3xl font-black text-success my-2">0 €</p>
-              <p className="text-xs text-muted-foreground mb-3">Envoyez vos corrections à DELIKREOL. Nous les appliquons gratuitement.</p>
-              <ul className="text-xs space-y-1 text-success">
+        <section className="mt-8" aria-labelledby="forfaits">
+          <h2 id="forfaits" className="font-display text-xl font-black tracking-tight text-foreground">Forfaits DELIKREOL</h2>
+          <p className="mb-4 mt-1 text-sm leading-relaxed text-muted-foreground">Pendant la phase pilote, envoyez vos corrections à DELIKREOL par WhatsApp. Nous les appliquons gratuitement avant publication. L'accès modification directe arrivera prochainement.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-success/40 bg-success/[0.07] p-5">
+              <span className="inline-flex items-center rounded-full bg-success px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-success-foreground">Phase pilote</span>
+              <h3 className="mt-2 text-lg font-bold text-foreground">Accès autonome</h3>
+              <p className="my-1.5 text-3xl font-black text-success">0 €</p>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Envoyez vos corrections à DELIKREOL. Nous les appliquons gratuitement.</p>
+              <ul className="space-y-1.5 text-xs text-foreground">
                 <li>✅ Corrections gratuites par WhatsApp</li>
                 <li>✅ Photos, prix, description, bio</li>
                 <li>✅ Accès espace partenaire (prochainement)</li>
                 <li>✅ Support par email</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-primary/30 bg-white p-5">
-              <h3 className="font-bold text-lg">Mise en ligne</h3>
-              <p className="text-3xl font-black text-primary my-2">49 €</p>
-              <p className="text-xs text-muted-foreground mb-3">Import jusqu'à 10 photos + correction descriptions</p>
-              <ul className="text-xs space-y-1 text-muted-foreground">
+            <div className="rounded-2xl border border-primary/25 bg-card p-5">
+              <h3 className="text-lg font-bold text-foreground">Mise en ligne</h3>
+              <p className="my-1.5 text-3xl font-black text-primary">49 €</p>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Import jusqu'à 10 photos + correction descriptions</p>
+              <ul className="space-y-1.5 text-xs text-muted-foreground">
                 <li>📸 Import jusqu'à 10 photos</li>
                 <li>✏️ Correction descriptions principales</li>
                 <li>🚀 Mise en ligne complète</li>
                 <li>✅ Validation avant publication</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-primary/30 bg-white p-5">
-              <h3 className="font-bold text-lg">Catalogue optimisé</h3>
-              <p className="text-3xl font-black text-primary my-2">89 €</p>
-              <p className="text-xs text-muted-foreground mb-3">Import 25 photos + rédaction complète + bio optimisée</p>
-              <ul className="text-xs space-y-1 text-muted-foreground">
+            <div className="rounded-2xl border border-primary/25 bg-card p-5">
+              <h3 className="text-lg font-bold text-foreground">Catalogue optimisé</h3>
+              <p className="my-1.5 text-3xl font-black text-primary">89 €</p>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Import 25 photos + rédaction complète + bio optimisée</p>
+              <ul className="space-y-1.5 text-xs text-muted-foreground">
                 <li>📸 Import jusqu'à 25 photos</li>
                 <li>✍️ Rédaction descriptions complètes</li>
                 <li>📂 Structuration catégories</li>
                 <li>🌟 Bio optimisée et fiche vendeuse</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-secondary/30 bg-secondary/10 p-5">
-              <h3 className="font-bold text-lg">Gestion mensuelle</h3>
-              <p className="text-3xl font-black text-secondary my-2">39 €<span className="text-sm font-normal text-muted-foreground">/mois</span></p>
-              <p className="text-xs text-muted-foreground mb-3">Mise à jour régulière : nouveaux plats, prix, promos</p>
-              <ul className="text-xs space-y-1 text-secondary">
+            <div className="rounded-2xl border border-secondary/30 bg-secondary/[0.08] p-5">
+              <h3 className="text-lg font-bold text-foreground">Gestion mensuelle</h3>
+              <p className="my-1.5 text-3xl font-black text-secondary">39 €<span className="text-sm font-normal text-muted-foreground">/mois</span></p>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">Mise à jour régulière : nouveaux plats, prix, promos</p>
+              <ul className="space-y-1.5 text-xs text-foreground">
                 <li>🔄 Mise à jour mensuelle</li>
                 <li>🍽️ Nouveaux plats et prix</li>
                 <li>📸 Photos et promos</li>
@@ -324,286 +392,289 @@ export default function DevenirPartenairePage() {
               </ul>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground mt-4">💡 Partenaires pilotes existants (Coco's Food, Ninice, Saveurs d'Afrique) : codes accès déjà préparés. Contactez-nous pour les recevoir.</p>
-        </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">💡 Partenaires pilotes existants (Coco's Food, Ninice, Saveurs d'Afrique) : codes accès déjà préparés. Contactez-nous pour les recevoir.</p>
+        </section>
 
-        {/* Form */}
-        <form id="candidature-partenaire" onSubmit={handleSubmit} className="space-y-6">
-          {/* Identity */}
-          <fieldset className="space-y-4 p-5 bg-card rounded-2xl border border-border">
-            <legend className="text-sm font-black uppercase tracking-wider text-foreground/60 px-2">
-              Votre activité
-            </legend>
+        {/* Formulaire */}
+        <form
+          id="candidature-partenaire"
+          onSubmit={handleSubmit}
+          className="mt-8 space-y-4 scroll-mt-20"
+          aria-describedby="candidature-aide"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-black tracking-tight text-foreground">Votre candidature</h2>
+            <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">3 étapes</span>
+          </div>
+          <p id="candidature-aide" className="text-xs leading-relaxed text-muted-foreground">
+            Les champs marqués d’un astérisque sont obligatoires. Vos informations servent uniquement à étudier votre candidature.
+          </p>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="nomActivite" className="block text-sm font-semibold text-foreground">
-                  Nom de l'activité <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="nomActivite"
-                  name="nomActivite"
-                  type="text"
-                  required
-                  value={form.nomActivite}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                  placeholder="Chez Tatie Rose"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="nomResponsable" className="block text-sm font-semibold text-foreground">
-                  Nom du responsable <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="nomResponsable"
-                  name="nomResponsable"
-                  type="text"
-                  required
-                  value={form.nomResponsable}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                  placeholder="Rose Martin"
-                />
-              </div>
-            </div>
+          {/* Étape 1 — activité */}
+          <section className={cardClass} aria-labelledby="etape-activite">
+            <StepTitle step={1} id="etape-activite" title="Votre activité" />
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="telephone" className="block text-sm font-semibold text-foreground">
-                  Téléphone <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="telephone"
-                  name="telephone"
-                  type="tel"
-                  required
-                  value={form.telephone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                  placeholder="0696 XX XX XX"
-                />
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="nomActivite" className={labelClass}>
+                    Nom de l'activité <span className="text-primary" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="nomActivite"
+                    name="nomActivite"
+                    type="text"
+                    required
+                    autoComplete="organization"
+                    value={form.nomActivite}
+                    onChange={handleChange}
+                    className={inputClass}
+                    placeholder="Chez Tatie Rose"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="nomResponsable" className={labelClass}>
+                    Nom du responsable <span className="text-primary" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="nomResponsable"
+                    name="nomResponsable"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={form.nomResponsable}
+                    onChange={handleChange}
+                    className={inputClass}
+                    placeholder="Rose Martin"
+                  />
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <label htmlFor="whatsapp" className="block text-sm font-semibold text-foreground">
-                  WhatsApp
-                </label>
-                <input
-                  id="whatsapp"
-                  name="whatsapp"
-                  type="tel"
-                  value={form.whatsapp}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                  placeholder="Même numéro ou différent"
-                />
-              </div>
-            </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="email" className="block text-sm font-semibold text-foreground">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                  placeholder="rose@exemple.mq"
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="telephone" className={labelClass}>
+                    Téléphone <span className="text-primary" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="telephone"
+                    name="telephone"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    autoComplete="tel"
+                    value={form.telephone}
+                    onChange={handleChange}
+                    className={inputClass}
+                    placeholder="0696 XX XX XX"
+                  />
+                  <p className={hintClass}>Numéro joignable pour valider le dossier.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="whatsapp" className={labelClass}>WhatsApp</label>
+                  <input
+                    id="whatsapp"
+                    name="whatsapp"
+                    type="tel"
+                    inputMode="tel"
+                    value={form.whatsapp}
+                    onChange={handleChange}
+                    className={inputClass}
+                    placeholder="Même numéro ou différent"
+                  />
+                  <p className={hintClass}>Facultatif, pour un échange plus rapide.</p>
+                </div>
               </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="email" className={labelClass}>Email</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    className={inputClass}
+                    placeholder="rose@exemple.mq"
+                  />
+                  <p className={hintClass}>Sert à créer votre accès après validation.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="commune" className={labelClass}>
+                    Commune <span className="text-primary" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="commune"
+                    name="commune"
+                    required
+                    value={form.commune}
+                    onChange={handleChange}
+                    className={inputClass}
+                  >
+                    <option value="">— Choisir une commune —</option>
+                    {martiniqueCommunes.map((c) => (
+                      <option key={c.name} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="space-y-1.5">
-                <label htmlFor="commune" className="block text-sm font-semibold text-foreground">
-                  Commune <span className="text-red-500">*</span>
+                <label htmlFor="typeActivite" className={labelClass}>
+                  Type d'activité <span className="text-primary" aria-hidden="true">*</span>
                 </label>
                 <select
-                  id="commune"
-                  name="commune"
+                  id="typeActivite"
+                  name="typeActivite"
                   required
-                  value={form.commune}
+                  value={form.typeActivite}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
+                  className={inputClass}
                 >
-                  <option value="">— Choisir une commune —</option>
-                  {martiniqueCommunes.map((c) => (
-                    <option key={c.name} value={c.name}>{c.name}</option>
+                  <option value="">— Choisir —</option>
+                  {ACTIVITY_TYPES.map((t) => (
+                    <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
               </div>
             </div>
+          </section>
 
-            <div className="space-y-1.5">
-              <label htmlFor="typeActivite" className="block text-sm font-semibold text-foreground">
-                Type d'activité <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="typeActivite"
-                name="typeActivite"
-                required
-                value={form.typeActivite}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-              >
-                <option value="">— Choisir —</option>
-                {ACTIVITY_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-          </fieldset>
+          {/* Étape 2 — offre */}
+          <section className={cardClass} aria-labelledby="etape-offre">
+            <StepTitle step={2} id="etape-offre" title="Détails de votre offre" />
 
-          {/* Details */}
-          <fieldset className="space-y-4 p-5 bg-card rounded-2xl border border-border">
-            <legend className="text-sm font-black uppercase tracking-wider text-foreground/60 px-2">
-              Détails de votre offre
-            </legend>
-
-            <div className="space-y-1.5">
-              <label htmlFor="produitsProposés" className="block text-sm font-semibold text-foreground">
-                Produits / plats proposés
-              </label>
-              <textarea
-                id="produitsProposés"
-                name="produitsProposés"
-                rows={3}
-                value={form.produitsProposés}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition resize-y"
-                placeholder="Colombo poulet, accras, bokit, grillades…"
-              />
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-4">
               <div className="space-y-1.5">
-                <label htmlFor="horaires" className="block text-sm font-semibold text-foreground">
-                  Horaires d'activité
-                </label>
+                <label htmlFor="produitsProposés" className={labelClass}>Produits / plats proposés</label>
                 <textarea
-                  id="horaires"
-                  name="horaires"
-                  rows={2}
-                  value={form.horaires}
+                  id="produitsProposés"
+                  name="produitsProposés"
+                  rows={3}
+                  value={form.produitsProposés}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition resize-y"
-                  placeholder="Lundi–Vendredi 10h–14h, Samedi 11h–15h"
+                  className={textareaClass}
+                  placeholder="Colombo poulet, accras, bokit, grillades…"
                 />
               </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="horaires" className={labelClass}>Horaires d'activité</label>
+                  <textarea
+                    id="horaires"
+                    name="horaires"
+                    rows={2}
+                    value={form.horaires}
+                    onChange={handleChange}
+                    className={textareaClass}
+                    placeholder="Lundi–Vendredi 10h–14h, Samedi 11h–15h"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="conditionsRetrait" className={labelClass}>Conditions retrait / livraison</label>
+                  <textarea
+                    id="conditionsRetrait"
+                    name="conditionsRetrait"
+                    rows={2}
+                    value={form.conditionsRetrait}
+                    onChange={handleChange}
+                    className={textareaClass}
+                    placeholder="Retrait sur place, livraison possible…"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
-                <label htmlFor="conditionsRetrait" className="block text-sm font-semibold text-foreground">
-                  Conditions retrait / livraison
-                </label>
+                <label htmlFor="zonesPossibles" className={labelClass}>Zones de livraison possibles</label>
                 <textarea
-                  id="conditionsRetrait"
-                  name="conditionsRetrait"
+                  id="zonesPossibles"
+                  name="zonesPossibles"
                   rows={2}
-                  value={form.conditionsRetrait}
+                  value={form.zonesPossibles}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition resize-y"
-                  placeholder="Retrait sur place, livraison possible…"
+                  className={textareaClass}
+                  placeholder="Fort-de-France, Lamentin, Schœlcher…"
                 />
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="zonesPossibles" className="block text-sm font-semibold text-foreground">
-                Zones de livraison possibles
-              </label>
-              <textarea
-                id="zonesPossibles"
-                name="zonesPossibles"
-                rows={2}
-                value={form.zonesPossibles}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition resize-y"
-                placeholder="Fort-de-France, Lamentin, Schœlcher…"
-              />
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="photosDisponibles" className="block text-sm font-semibold text-foreground">
-                  <Camera size={14} className="inline mr-1" />
-                  Photos de vos plats disponibles ?
-                </label>
-                <select
-                  id="photosDisponibles"
-                  name="photosDisponibles"
-                  value={form.photosDisponibles}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
-                >
-                  <option value="">— Choisir —</option>
-                  <option value="Oui">Oui</option>
-                  <option value="Non">Non</option>
-                </select>
-              </div>
-              <div className="flex items-end pb-1">
-                <label className="flex items-center gap-3 cursor-pointer">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="photosDisponibles" className={labelClass}>
+                    <Camera size={14} className="mr-1 inline" aria-hidden />
+                    Photos de vos plats disponibles ?
+                  </label>
+                  <select
+                    id="photosDisponibles"
+                    name="photosDisponibles"
+                    value={form.photosDisponibles}
+                    onChange={handleChange}
+                    className={inputClass}
+                  >
+                    <option value="">— Choisir —</option>
+                    <option value="Oui">Oui</option>
+                    <option value="Non">Non</option>
+                  </select>
+                </div>
+                <label className="flex cursor-pointer items-start gap-3 self-end rounded-xl border border-border/70 bg-muted/50 p-3.5">
                   <input
                     type="checkbox"
                     name="besoinAideMenu"
                     checked={form.besoinAideMenu}
                     onChange={handleChange}
-                    className="w-5 h-5 rounded border-border text-primary focus:ring-primary/30 accent-primary"
+                    className="mt-0.5 h-5 w-5 shrink-0 rounded border-border accent-primary focus-visible:ring-2 focus-visible:ring-ring"
                   />
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-sm font-semibold leading-snug text-foreground">
                     J'ai besoin d'aide pour le menu / les photos
                   </span>
                 </label>
               </div>
             </div>
-          </fieldset>
+          </section>
 
-          {/* Message */}
-          <fieldset className="space-y-4 p-5 bg-card rounded-2xl border border-border">
-            <legend className="text-sm font-black uppercase tracking-wider text-foreground/60 px-2">
-              Message
-            </legend>
+          {/* Étape 3 — message */}
+          <section className={cardClass} aria-labelledby="etape-message">
+            <StepTitle step={3} id="etape-message" title="Message et envoi" />
             <div className="space-y-1.5">
-              <label htmlFor="message" className="block text-sm font-semibold text-foreground">
-                Message complémentaire
-              </label>
+              <label htmlFor="message" className={labelClass}>Message complémentaire</label>
               <textarea
                 id="message"
                 name="message"
                 rows={4}
                 value={form.message}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition resize-y"
+                className={textareaClass}
                 placeholder="Parlez-nous de votre activité, vos projets…"
               />
             </div>
-          </fieldset>
+          </section>
 
-          {/* Submit */}
+          {/* Envoi */}
           {submissionError && (
-            <div role="alert" className="rounded-xl border border-orange-300 bg-orange-50 p-4 text-sm text-orange-950">
+            <div role="alert" className="space-y-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">
               <p className="font-bold">{submissionError}</p>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-bold underline">
-                <MessageCircle size={18} /> Transmettre ma candidature sur WhatsApp
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-destructive/40 bg-background px-4 py-2 font-bold text-foreground transition hover:bg-muted">
+                <MessageCircle size={18} aria-hidden /> Transmettre ma candidature sur WhatsApp
               </a>
             </div>
           )}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary hover:bg-primary text-primary-foreground rounded-xl font-bold text-sm transition-colors shadow-lg"
-            >
-              <Send size={16} />
+
+          <div className="space-y-2.5 rounded-3xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
+            <button type="submit" disabled={saving} className={primaryButtonClass}>
+              <Send size={17} aria-hidden />
               {saving ? 'Enregistrement…' : 'Envoyer ma candidature'}
             </button>
-            <button
-              type="button"
-              onClick={openWhatsApp}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold text-sm transition-colors"
-            >
-              <MessageCircle size={16} fill="white" />
+            <button type="button" onClick={openWhatsApp} className={whatsappButtonClass}>
+              <MessageCircle size={17} aria-hidden />
               Envoyer par WhatsApp
             </button>
+            <p className="pt-1 text-center text-[11px] leading-relaxed text-muted-foreground">
+              Vous avez déjà un espace ?{' '}
+              <Link to="/connexion?next=/espace-partenaire" className="font-bold text-primary underline underline-offset-2">
+                Se connecter
+              </Link>
+            </p>
           </div>
         </form>
       </div>

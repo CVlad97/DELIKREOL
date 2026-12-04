@@ -1,17 +1,58 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PackageCheck, Send, MessageCircle, CheckCircle2, Store, Clock } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { martiniqueCommunes } from '../../data/martiniqueCommunes';
 import { validateMartiniquePhone } from '../../utils/validation';
 
 const WHATSAPP_NUMBER = '596696653589';
 
+const STEPS = ['Établissement', 'Contact', 'Retrait'];
+
+const cardClass = 'rounded-3xl border border-border/70 bg-card p-5 shadow-soft sm:p-6';
+const labelClass = 'mb-1.5 block text-sm font-semibold text-foreground';
+const hintClass = 'mt-1 text-xs leading-relaxed text-muted-foreground';
+const controlClass =
+  'min-h-12 w-full rounded-xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm';
+const primaryButtonClass =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-soft transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60';
+const whatsappButtonClass =
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-success px-5 py-3 text-sm font-bold text-success-foreground shadow-soft transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const ghostButtonClass =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-border-strong/60 bg-background px-4 py-2.5 text-xs font-bold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+const FIELD_LABELS: Record<string, string> = {
+  business_name: 'Établissement',
+  manager_name: 'Responsable',
+  phone: 'Téléphone',
+  whatsapp: 'WhatsApp',
+  email: 'Email',
+  commune: 'Commune',
+  address: 'Adresse',
+  opening_hours: 'Horaires',
+  capacity: 'Capacité (colis/jour)',
+};
+
+function StepTitle({ step, id, title, hint }: { step: number; id: string; title: string; hint: string }) {
+  return (
+    <div className="mb-5 flex items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary ring-1 ring-primary/25">
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h2 id={id} className="text-base font-black tracking-tight text-foreground">{title}</h2>
+        <p className={hintClass}>{hint}</p>
+      </div>
+    </div>
+  );
+}
+
 export function DevenirPointRelaisPage() {
   const [form, setForm] = useState({ business_name: '', manager_name: '', phone: '', whatsapp: '', email: '', commune: '', address: '', opening_hours: '', capacity: '' });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const whatsappUrl = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(['Bonjour, je souhaite devenir point relais DELIKREOL.', ...Object.entries(form).filter(([,v]) => v.trim()).map(([k,v]) => `${k}: ${v}`)].join('\n'))}`;
+  const whatsappUrl = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(['Bonjour, je souhaite devenir point relais DELIKREOL.', ...Object.entries(form).filter(([,v]) => v.trim()).map(([k,v]) => `${FIELD_LABELS[k] ?? k} : ${v}`)].join('\n'))}`;
 
   const handleChange = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
@@ -36,17 +77,27 @@ export function DevenirPointRelaisPage() {
     }
   };
 
-  const controlClass = 'w-full min-h-11 rounded-xl border border-input bg-white px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
-
   if (sent) {
     return (
       <Layout>
-        <div className="mx-auto max-w-lg px-4 py-16 text-center">
-          <div className="mb-4 text-5xl">📦</div>
-          <h1 className="mb-2 text-2xl font-bold text-foreground">Merci pour votre candidature</h1>
-          <p className="mb-6 text-muted-foreground">DELIKREOL vous recontactera sous 48h.</p>
-          <p className="mb-8 text-sm text-muted-foreground">Vous avez une question ? Contactez-nous sur WhatsApp.</p>
-          <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens de candidater comme point relais DELIKREOL.')}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-success px-6 py-3 font-bold text-success-foreground transition hover:brightness-95">💬 Nous contacter</a>
+        <div className="mx-auto w-full max-w-lg px-4 pb-16 pt-10 text-center sm:pt-16">
+          <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-7 shadow-soft">
+            <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-success/15 blur-3xl" />
+            <div className="relative space-y-5">
+              <div className="mx-auto inline-flex rounded-2xl bg-success/10 p-4 text-success ring-1 ring-success/25">
+                <CheckCircle2 size={40} aria-hidden />
+              </div>
+              <h1 className="font-display text-2xl font-black tracking-tight text-foreground">Merci pour votre candidature</h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">DELIKREOL vous recontactera sous 48h.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">Vous avez une question ? Contactez-nous sur WhatsApp.</p>
+              <div className="space-y-2.5 pt-2">
+                <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens de candidater comme point relais DELIKREOL.')}`} target="_blank" rel="noopener noreferrer" className={whatsappButtonClass}>
+                  <MessageCircle size={18} aria-hidden /> Nous contacter
+                </a>
+                <Link to="/" className={ghostButtonClass}>Retour à l’accueil</Link>
+              </div>
+            </div>
+          </div>
         </div>
       </Layout>
     );
@@ -54,30 +105,116 @@ export function DevenirPointRelaisPage() {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-lg px-4 py-12">
-        <h1 className="mb-2 text-3xl font-black text-foreground">Devenir point relais</h1>
-        <p className="mb-8 text-muted-foreground">Proposez votre commerce comme point de retrait et dépôt DELIKREOL.</p>
-        <div className="mb-8 flex flex-wrap gap-3"><Link to="/connexion?next=/espace-relais" className="rounded-xl border border-primary/30 px-4 py-2 text-sm font-bold text-primary">Déjà partenaire ? Se connecter</Link><Link to="/devenir-partenaire#parcours-reseau" className="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground">Voir les autres parcours</Link></div>
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-          <div><label className="mb-1 block text-sm font-semibold">Nom de l'établissement *</label><input value={form.business_name} onChange={e => handleChange('business_name', e.target.value)} className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Responsable *</label><input required value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} /></div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div><label className="mb-1 block text-sm font-semibold">Téléphone *</label><input value={form.phone} onChange={e => handleChange('phone', e.target.value)} placeholder="0696 XX XX XX" className={controlClass} /></div>
-            <div><label className="mb-1 block text-sm font-semibold">WhatsApp</label><input value={form.whatsapp} onChange={e => handleChange('whatsapp', e.target.value)} placeholder="0696..." className={controlClass} /></div>
+      <div className="mx-auto w-full max-w-xl px-4 pb-16 pt-6 sm:px-5 md:pt-10">
+        {/* En-tête */}
+        <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card/85 p-6 shadow-soft sm:p-7">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-52 w-52 rounded-full bg-success/15 blur-3xl" />
+          <div className="relative space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-success/25 bg-success/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-success">
+              <PackageCheck size={13} aria-hidden /> Réseau relais
+            </span>
+            <h1 className="font-display text-3xl font-black leading-[1.1] tracking-tight text-foreground">Devenir point relais</h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Proposez votre commerce comme point de retrait et dépôt DELIKREOL.
+            </p>
           </div>
-          <div><label className="mb-1 block text-sm font-semibold">Email</label><input type="email" value={form.email} onChange={e => handleChange('email', e.target.value)} className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Commune *</label>
-            <select value={form.commune} onChange={e => handleChange('commune', e.target.value)} className={controlClass}>
-              <option value="">Sélectionner une commune</option>
-              {martiniqueCommunes.slice(0, 34).map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-            </select>
+        </header>
+
+        {/* Étapes + accès */}
+        <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Étapes de la candidature">
+          {STEPS.map((step, index) => (
+            <li key={step} className="flex items-center gap-2 rounded-2xl border border-border/70 bg-card/70 px-2.5 py-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-black text-foreground">{index + 1}</span>
+              <span className="truncate text-[11px] font-bold text-foreground">{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/connexion?next=/espace-relais" className={ghostButtonClass}>
+            <Store size={14} aria-hidden /> Déjà partenaire ? Se connecter
+          </Link>
+          <Link to="/devenir-partenaire#parcours-reseau" className={ghostButtonClass}>Voir les autres parcours</Link>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4" aria-describedby="relais-aide">
+          <p id="relais-aide" className="text-xs leading-relaxed text-muted-foreground">
+            Les champs marqués d’un astérisque sont obligatoires. DELIKREOL vous recontacte pour valider le point de retrait.
+          </p>
+
+          {/* Étape 1 — établissement */}
+          <section className={`${cardClass} bg-muted/30`} aria-labelledby="etape-etablissement">
+            <StepTitle step={1} id="etape-etablissement" title="Votre établissement" hint="Étape 1 sur 3" />
+            <div>
+              <label htmlFor="business_name" className={labelClass}>Nom de l'établissement <span className="text-primary" aria-hidden="true">*</span></label>
+              <input id="business_name" autoComplete="organization" value={form.business_name} onChange={e => handleChange('business_name', e.target.value)} className={controlClass} placeholder="Épicerie Chez Léa" />
+            </div>
+          </section>
+
+          {/* Étape 2 — contact */}
+          <section className={`${cardClass} bg-muted/30`} aria-labelledby="etape-contact">
+            <StepTitle step={2} id="etape-contact" title="Votre contact" hint="Étape 2 sur 3" />
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="manager_name" className={labelClass}>Responsable <span className="text-primary" aria-hidden="true">*</span></label>
+                <input id="manager_name" required autoComplete="name" value={form.manager_name} onChange={e => handleChange('manager_name', e.target.value)} className={controlClass} placeholder="Nom du responsable" />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="phone" className={labelClass}>Téléphone <span className="text-primary" aria-hidden="true">*</span></label>
+                  <input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={e => handleChange('phone', e.target.value)} placeholder="0696 XX XX XX" className={controlClass} />
+                  <p className={hintClass}>Numéro Martinique (0696/0697).</p>
+                </div>
+                <div>
+                  <label htmlFor="whatsapp" className={labelClass}>WhatsApp</label>
+                  <input id="whatsapp" type="tel" inputMode="tel" value={form.whatsapp} onChange={e => handleChange('whatsapp', e.target.value)} placeholder="0696…" className={controlClass} />
+                  <p className={hintClass}>Facultatif.</p>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="email" className={labelClass}>Email</label>
+                <input id="email" type="email" autoComplete="email" value={form.email} onChange={e => handleChange('email', e.target.value)} className={controlClass} placeholder="contact@exemple.mq" />
+              </div>
+            </div>
+          </section>
+
+          {/* Étape 3 — retrait */}
+          <section className={`${cardClass} bg-muted/30`} aria-labelledby="etape-retrait">
+            <StepTitle step={3} id="etape-retrait" title="Retrait et capacité d’accueil" hint="Étape 3 sur 3" />
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="commune" className={labelClass}>Commune <span className="text-primary" aria-hidden="true">*</span></label>
+                <select id="commune" value={form.commune} onChange={e => handleChange('commune', e.target.value)} className={controlClass}>
+                  <option value="">Sélectionner une commune</option>
+                  {martiniqueCommunes.slice(0, 34).map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="address" className={labelClass}>Adresse</label>
+                <input id="address" autoComplete="street-address" value={form.address} onChange={e => handleChange('address', e.target.value)} className={controlClass} placeholder="Rue, quartier, ville" />
+              </div>
+              <div>
+                <label htmlFor="opening_hours" className={labelClass}><Clock size={14} className="mr-1 inline" aria-hidden />Horaires d'ouverture</label>
+                <input id="opening_hours" value={form.opening_hours} onChange={e => handleChange('opening_hours', e.target.value)} placeholder="ex : Lun-Sam 8h-19h" className={controlClass} />
+              </div>
+              <div>
+                <label htmlFor="capacity" className={labelClass}>Capacité (colis/jour)</label>
+                <input id="capacity" inputMode="numeric" value={form.capacity} onChange={e => handleChange('capacity', e.target.value)} className={controlClass} />
+                <p className={hintClass}>Une estimation suffit, elle sera confirmée ensemble.</p>
+              </div>
+            </div>
+          </section>
+
+          {error && <p className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm font-semibold text-foreground" role="alert">{error}</p>}
+
+          <div className="space-y-2.5 rounded-3xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
+            <button type="submit" disabled={submitting} className={primaryButtonClass}>
+              <Send size={17} aria-hidden /> Envoyer ma candidature
+            </button>
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={whatsappButtonClass}>
+              <MessageCircle size={17} aria-hidden /> Transmettre ma candidature sur WhatsApp
+            </a>
           </div>
-          <div><label className="mb-1 block text-sm font-semibold">Adresse</label><input value={form.address} onChange={e => handleChange('address', e.target.value)} className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Horaires d'ouverture</label><input value={form.opening_hours} onChange={e => handleChange('opening_hours', e.target.value)} placeholder="ex : Lun-Sam 8h-19h" className={controlClass} /></div>
-          <div><label className="mb-1 block text-sm font-semibold">Capacité (colis/jour)</label><input value={form.capacity} onChange={e => handleChange('capacity', e.target.value)} placeholder="ex : 30" className={controlClass} /></div>
-          {error && <p className="text-sm font-semibold text-destructive" role="alert">{error}</p>}
-          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="block text-sm font-bold text-success underline">Transmettre ma candidature sur WhatsApp</a>
-          <button type="submit" disabled={submitting} className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-primary to-accent px-5 py-3 font-bold text-white shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Envoyer ma candidature</button>
         </form>
       </div>
     </Layout>
