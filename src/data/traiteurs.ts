@@ -170,7 +170,7 @@ function resolvePortraitImage(name: string) {
     return null;
   }
   if (name === 'Snack Savè Peyi\u2019A') {
-    return null;
+    return assetFromPublic('vendors/save-peyia/portrait.jpg');
   }
   if (name === 'Sweet Family Traiteur Orianne') {
     return null;
