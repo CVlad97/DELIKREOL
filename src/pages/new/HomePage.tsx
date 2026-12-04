@@ -65,6 +65,8 @@ export default function HomePage() {
   const [geoPosition, setGeoPosition] = useState<Coords | null>(null);
   const [geoFeedback, setGeoFeedback] = useState('');
   const [nearbyProductIndex, setNearbyProductIndex] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [zoomImage, setZoomImage] = useState<{src: string; name: string} | null>(null);
 
   useEffect(() => {
     trackPublicView();
@@ -154,12 +156,12 @@ export default function HomePage() {
   }, [productsNow]);
 
   useEffect(() => {
-    if (productsNow.length < 2) return undefined;
+    if (productsNow.length < 2 || carouselPaused || zoomImage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
       setNearbyProductIndex((current) => (current + 1) % productsNow.length);
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [productsNow.length]);
+  }, [productsNow.length, carouselPaused, zoomImage]);
 
   const nearbyProduct = productsNow[nearbyProductIndex] || productsNow[0] || null;
   const activePartnerCount = partners.length;
@@ -308,15 +310,14 @@ export default function HomePage() {
               {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
               <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
 
+              {zoomImage && <div role="dialog" aria-modal="true" aria-label={zoomImage.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoomImage(null)} onKeyDown={e => { if(e.key === 'Escape') setZoomImage(null); }}><div className="max-w-3xl" onClick={e => e.stopPropagation()}><button autoFocus type="button" className="mb-2 rounded-full bg-white px-4 py-2 font-bold text-black" onClick={() => setZoomImage(null)}>Fermer ×</button><img src={zoomImage.src} alt={zoomImage.name} className="max-h-[75vh] w-full rounded-xl object-contain" /></div></div>}
               {nearbyProduct && (
                 <div className="mt-5 max-w-4xl overflow-hidden rounded-[1.75rem] bg-white/95 shadow-[0_18px_55px_rgba(70,38,15,0.18)] ring-1 ring-orange-100 backdrop-blur" aria-live="polite">
                   <div className="grid min-h-36 grid-cols-[120px_1fr] sm:grid-cols-[180px_1fr]">
-                    <img
-                      key={nearbyProduct.id}
-                      src={safeImage(nearbyProduct.image)}
-                      alt={nearbyProduct.name}
-                      className="h-full w-full animate-[fadeIn_.45s_ease-out] object-cover"
-                    />
+                    <button type="button" className="relative min-h-44 overflow-hidden" aria-label={`Agrandir ${nearbyProduct.name}`} onClick={() => setZoomImage({src: safeImage(nearbyProduct.image), name: nearbyProduct.name})}>
+                    <img key={nearbyProduct.id} src={safeImage(nearbyProduct.image)} alt={nearbyProduct.name} className="h-full w-full object-cover transition-transform hover:scale-105" />
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">Zoom +</span>
+                    </button>
                     <div className="flex min-w-0 flex-col justify-center p-4 sm:p-5">
                       <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#09614f]">
                         Commander près de chez vous
@@ -338,6 +339,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="flex justify-center gap-1.5 border-t border-orange-100 py-2" aria-label="Plats proposés">
+                    <button type="button" className="mr-2 text-xs font-bold text-[#173f32]" onClick={() => setCarouselPaused(v => !v)}>{carouselPaused ? "Reprendre" : "Pause"}</button>
                     {productsNow.map((product, index) => (
                       <button
                         key={product.id}
