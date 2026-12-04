@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
     const date = new Date().toISOString().slice(0, 10);
     const {count, error} = await admin.from('drivers')
       .select('id', {head: true, count: 'exact'})
-      .eq('is_active', true).eq('is_available', true).eq('status', 'actif')
+      .eq('is_active', true).eq('is_available', true).eq('status', 'active')
       .eq('commune', commune).not('user_id', 'is', null)
       .not('insurance_policy_number', 'is', null).gte('insurance_expiry_date', date);
     if (error) { console.error('[delivery-availability] database query failed'); return reply(req, {available: false, error: 'Disponibilité non vérifiable'}, 503); }

@@ -343,7 +343,7 @@ Deno.serve(async (req: Request) => {
       const today = new Date().toISOString().slice(0, 10);
       const {count, error: coverageError} = await admin.from("drivers")
         .select("id", {head: true, count: "exact"})
-        .eq("is_active", true).eq("is_available", true).eq("status", "actif")
+        .eq("is_active", true).eq("is_available", true).eq("status", "active")
         .eq("commune", deliveryCommune).not("user_id", "is", null)
         .not("insurance_policy_number", "is", null).gte("insurance_expiry_date", today);
       if (coverageError) return json(req, {error: "Vérification du réseau livreurs impossible. Choisissez le Click & Collect."}, 503);
@@ -353,7 +353,7 @@ Deno.serve(async (req: Request) => {
       if (!deliveryCommune) return json(req, {error: "Commune requise pour le point relais"}, 400);
       const {count, error: relayError} = await admin.from("relay_points")
         .select("id", {head: true, count: "exact"})
-        .eq("is_active", true).eq("status", "actif").eq("commune", deliveryCommune);
+        .eq("is_active", true).eq("status", "active").eq("commune", deliveryCommune);
       if (relayError || !count) return json(req, {error: "Aucun point relais actif pour cette commune. Choisissez le Click & Collect."}, 409);
     }
     const subtotalCents = orderItems.reduce((sum, item) => sum + Math.round(Number(item.subtotal) * 100), 0);
