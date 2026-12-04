@@ -70,7 +70,9 @@ export const partnerProfiles: PartnerProfile[] = [
     ],
     contactPhone: '+596 696 25 47 20',
     instagram: {
-      label: 'Instagram à confirmer',
+      label: '@cocosfood509',
+      handle: 'cocosfood509',
+      url: 'https://www.instagram.com/cocosfood509/',
     },
     planifiable: true,
     enterprise: true,
