@@ -48,6 +48,7 @@ import { OrderSummaryByPartner, groupItemsByPartner } from'../../components/Orde
 import { isSupabaseConfigured, supabase } from'../../lib/supabase';
 import type { Product } from'../../lib/supabase';
 import { formatMenuSelection } from'../../types/menu';
+import { getCartPartnerNames } from '../../utils/cartPartners';
 
 interface CartItem extends Product {
  quantity: number;
@@ -354,14 +355,7 @@ export default function CartPage() {
  };
 
  // Get unique vendor names from cart
- const traiteurs = useMemo(() => {
- const vendorSet = new Set<string>();
- items.forEach((item) => {
- if (item.vendor_id) vendorSet.add(item.vendor_id);
- if (item.vendor?.business_name) vendorSet.add(item.vendor.business_name);
- });
- return Array.from(vendorSet);
- }, [items]);
+ const traiteurs = useMemo(() => getCartPartnerNames(items), [items]);
 
  const hasMultipleVendors = traiteurs.length > 1;
 
