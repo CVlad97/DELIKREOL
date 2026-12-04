@@ -11,7 +11,9 @@ function normalizeStatus(value?: string) {
 function whatsappNumber(value?: string | null) {
  const digits = String(value ||'').replace(/\D/g,'');
  if (!digits) return'';
- if (digits.startsWith('596')) return digits;
+ if (digits.startsWith('00596') || digits.startsWith('0033')) return digits.slice(2);
+ if (digits.startsWith('596') || digits.startsWith('33')) return digits;
+ if (/^0[67]\d{8}$/.test(digits) && !/^069[67]/.test(digits)) return `33${digits.slice(1)}`;
  if (digits.startsWith('0')) return `596${digits.slice(1)}`;
  return `596${digits}`;
 }
