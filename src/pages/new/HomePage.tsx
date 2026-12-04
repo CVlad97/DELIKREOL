@@ -522,6 +522,17 @@ export default function HomePage() {
             </div>
           </section>
 
+          <section id="services-numeriques" className="mt-8 rounded-[2rem] bg-white p-6 ring-1 ring-emerald-100 sm:p-8">
+            <p className="text-xs font-black uppercase tracking-widest text-[#09614f]">Services professionnels · IKABAY SOURCING</p>
+            <h2 className="mt-2 text-3xl font-black text-[#173f32]">Votre activité mérite son propre site internet</h2>
+            <p className="mt-3 text-[#5c6f66]">Traiteurs, restaurateurs, artisans et commerçants : développez votre présence numérique avec un accompagnement adapté à votre activité.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {['Création de sites vitrines', 'Menus et catalogues numériques', 'Commande en ligne et click & collect', 'WhatsApp Business et relation client', 'Automatisation des tâches', 'Hébergement et maintenance'].map(service => <div key={service} className="rounded-xl bg-emerald-50 p-4 font-bold text-[#173f32]">{service}</div>)}
+            </div>
+            <p className="mt-4 text-sm text-[#5c6f66]">Prestations sur devis personnalisé. Intégration de la livraison selon couverture et conditions validées.</p>
+            <a href="https://wa.me/596696653589?text=Bonjour%2C%20je%20souhaite%20un%20devis%20pour%20un%20service%20num%C3%A9rique." className="mt-5 inline-flex rounded-full bg-[#09614f] px-5 py-3 font-bold text-white">Demander mon devis</a>
+          </section>
+
           <section className="mt-8 grid gap-4 rounded-[2rem] bg-white/90 p-5 shadow-[0_18px_60px_rgba(70,38,15,0.08)] ring-1 ring-orange-100/70 backdrop-blur md:grid-cols-3">
             <div className="flex items-start gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange-100 text-[#cc460f]"><ShoppingBag className="h-6 w-6" /></span>
