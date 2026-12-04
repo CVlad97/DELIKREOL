@@ -1824,6 +1824,7 @@ export function PublicHomePage() {
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
+ 'sweet-family-traiteur-orianne': 'vendors/sweet-family/logo-menu-20260618.webp',
  } as Record<string, string>)[space.slug] ? (
  <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-xl bg-white px-5 py-4 sm:min-h-48">
  <img loading="lazy" src={`${import.meta.env.BASE_URL}${({
@@ -1831,6 +1832,7 @@ export function PublicHomePage() {
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
+ 'sweet-family-traiteur-orianne': 'vendors/sweet-family/logo-menu-20260618.webp',
  } as Record<string, string>)[space.slug]}`} alt={`Logo ou identité transmise par ${space.name}`} className="max-h-36 w-full object-contain sm:max-h-40" />
  </div>
  ) : (
