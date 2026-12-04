@@ -89,7 +89,7 @@ function resolveGalleryImages(name: string) {
   if (name === 'Les Delices de Ninice') {
     return [...driveReimportGalleries.ninice];
   }
-  if (name === 'Snack Savè Peyi\u2019A') {
+  if (name.startsWith('Snack Savè Peyi')) {
     return [...driveReimportGalleries.savePeyia];
   }
   if (name === 'Sweet Family Traiteur Orianne') {
@@ -169,7 +169,7 @@ function resolvePortraitImage(name: string) {
   if (name === "Saveurs d'Afrique") {
     return null;
   }
-  if (name === 'Snack Savè Peyi\u2019A') {
+  if (name.startsWith('Snack Savè Peyi')) {
     return assetFromPublic('vendors/save-peyia/portrait-20261204.webp');
   }
   if (name === 'Sweet Family Traiteur Orianne') {
