@@ -667,7 +667,7 @@ export default function CartPage() {
  )}
  <Link
  to={orderStatusUrl}
- className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-primary font-bold rounded-2xl border-2 border-primary/200 transition-all hover:scale-105"
+ className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-card text-primary font-bold rounded-2xl border-2 border-primary/200 transition-all hover:scale-105"
  >
  Voir le statut
  </Link>
@@ -682,7 +682,7 @@ export default function CartPage() {
  </a>
  <Link
  to="/catalogue"
- className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-primary font-bold rounded-2xl border-2 border-primary/200 transition-all hover:scale-105"
+ className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-card text-primary font-bold rounded-2xl border-2 border-primary/200 transition-all hover:scale-105"
  >
  Continuer mes achats
  </Link>
@@ -750,7 +750,7 @@ export default function CartPage() {
  {items.map((item) => (
  <div
  key={item.cart_line_id}
- className="bg-white rounded-2xl border border-primary/100 p-4 flex gap-4 group hover:border-primary/200 transition-all"
+ className="bg-card rounded-2xl border border-primary/100 p-4 flex gap-4 group hover:border-primary/200 transition-all"
  >
  {/* Image */}
  <div className="w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden bg-primary/[0.08] flex-shrink-0">
@@ -794,14 +794,14 @@ export default function CartPage() {
  <div className="flex items-center gap-2 bg-muted rounded-xl px-1 py-1">
  <button
  onClick={() => updateQuantity(item.cart_line_id, item.quantity - 1)}
- className="w-8 h-8 rounded-lg bg-white border border-input flex items-center justify-center hover:border-primary/300 transition-colors"
+ className="w-8 h-8 rounded-lg bg-card border border-input flex items-center justify-center hover:border-primary/300 transition-colors"
  >
  <Minus className="w-3.5 h-3.5" />
  </button>
  <span className="w-8 text-center font-bold text-sm">{item.quantity}</span>
  <button
  onClick={() => updateQuantity(item.cart_line_id, item.quantity + 1)}
- className="w-8 h-8 rounded-lg bg-white border border-input flex items-center justify-center hover:border-primary/300 transition-colors"
+ className="w-8 h-8 rounded-lg bg-card border border-input flex items-center justify-center hover:border-primary/300 transition-colors"
  >
  <Plus className="w-3.5 h-3.5" />
  </button>
@@ -825,7 +825,7 @@ export default function CartPage() {
  {/* Order summary / WhatsApp form */}
  <div className="space-y-4">
  {/* Subtotal + Delivery */}
- <div className="bg-white rounded-2xl border border-primary/100 p-6">
+ <div className="bg-card rounded-2xl border border-primary/100 p-6">
  <h2 className="text-lg font-bold text-foreground mb-4">Résumé</h2>
  <div className="space-y-3 mb-4">
  <div className="flex justify-between text-sm">
@@ -864,7 +864,7 @@ export default function CartPage() {
  <OrderSummaryByPartner items={items} />
 
  {/* Paiement info card */}
- <div className="bg-white rounded-2xl border border-primary/100 p-6">
+ <div className="bg-card rounded-2xl border border-primary/100 p-6">
  <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
  <CreditCard className="w-4 h-4" />
  Paiement
@@ -879,7 +879,7 @@ export default function CartPage() {
  </div>
 
  {/* Payment provider */}
- <div className="bg-white rounded-2xl border border-primary/100 p-6 space-y-4">
+ <div className="bg-card rounded-2xl border border-primary/100 p-6 space-y-4">
  <h2 className="text-lg font-bold text-foreground">Confirmation ou paiement</h2>
  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
  {PAYMENT_PROVIDERS.filter((provider) => isCustomerSelectablePaymentProvider(provider.id)).map((provider) => {
@@ -891,7 +891,7 @@ export default function CartPage() {
  type="button"
  onClick={() => setPaymentProvider(provider.id)}
  className={`rounded-2xl border-2 p-4 text-left transition-all ${
- active ?'border-primary bg-primary/[0.08]' :'border-input bg-white hover:border-primary/40'
+ active ?'border-primary bg-primary/[0.08]' :'border-input bg-card hover:border-primary/40'
  }`}
  >
  <div className="flex items-start gap-3">
@@ -913,13 +913,13 @@ export default function CartPage() {
  <p className="font-black text-foreground">{selectedPaymentProvider.label}</p>
  <p className="mt-1 text-xs text-muted-foreground">Référence à indiquer : générée automatiquement après validation de la commande.</p>
  <div className="mt-3 grid gap-2">
- <button type="button" onClick={() => copyPaymentInfo('Bénéficiaire', selectedPaymentProvider.accountName)} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-left">
+ <button type="button" onClick={() => copyPaymentInfo('Bénéficiaire', selectedPaymentProvider.accountName)} className="flex items-center justify-between rounded-xl bg-card px-3 py-2 text-left">
  <span><span className="block text-xs text-muted-foreground">Bénéficiaire</span><strong>{selectedPaymentProvider.accountName ||'À confirmer sur WhatsApp'}</strong></span><Copy className="h-4 w-4 text-primary" />
  </button>
- <button type="button" onClick={() => copyPaymentInfo('IBAN', selectedPaymentProvider.iban)} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-left">
+ <button type="button" onClick={() => copyPaymentInfo('IBAN', selectedPaymentProvider.iban)} className="flex items-center justify-between rounded-xl bg-card px-3 py-2 text-left">
  <span><span className="block text-xs text-muted-foreground">IBAN</span><strong>{selectedPaymentProvider.iban ||'À renseigner côté configuration publique'}</strong></span><Copy className="h-4 w-4 text-primary" />
  </button>
- <button type="button" onClick={() => copyPaymentInfo('BIC', selectedPaymentProvider.bic)} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-left">
+ <button type="button" onClick={() => copyPaymentInfo('BIC', selectedPaymentProvider.bic)} className="flex items-center justify-between rounded-xl bg-card px-3 py-2 text-left">
  <span><span className="block text-xs text-muted-foreground">BIC</span><strong>{selectedPaymentProvider.bic ||'À renseigner côté configuration publique'}</strong></span><Copy className="h-4 w-4 text-primary" />
  </button>
  </div>
@@ -948,16 +948,16 @@ export default function CartPage() {
  <p className="mt-1 text-xs text-muted-foreground">Aucune clé privée n’est stockée. Validation manuelle du hash au départ.</p>
  {selectedPaymentProvider.walletAddress ? (
  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
- <div className="rounded-xl bg-white p-3">
+ <div className="rounded-xl bg-card p-3">
  <QRCodeSVG value={selectedPaymentProvider.walletAddress} size={112} />
  </div>
- <button type="button" onClick={() => copyPaymentInfo('Adresse wallet', selectedPaymentProvider.walletAddress)} className="flex-1 rounded-xl bg-white px-3 py-2 text-left">
+ <button type="button" onClick={() => copyPaymentInfo('Adresse wallet', selectedPaymentProvider.walletAddress)} className="flex-1 rounded-xl bg-card px-3 py-2 text-left">
  <span className="block text-xs text-muted-foreground">Adresse wallet</span>
  <strong className="break-all text-xs">{selectedPaymentProvider.walletAddress}</strong>
  </button>
  </div>
  ) : (
- <p className="mt-2 rounded-xl bg-white p-3 text-xs text-red-700">Wallet non configuré : choisissez Qonto, Revolut ou paiement à la livraison.</p>
+ <p className="mt-2 rounded-xl bg-card p-3 text-xs text-red-700">Wallet non configuré : choisissez Qonto, Revolut ou paiement à la livraison.</p>
  )}
  <label className="mt-3 block">
  <span className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">Hash de transaction</span>
@@ -968,7 +968,7 @@ export default function CartPage() {
 	 </div>
 
 	 {/* Delivery info */}
-	 <div className="bg-white rounded-2xl border border-primary/100 p-6 space-y-4">
+	 <div className="bg-card rounded-2xl border border-primary/100 p-6 space-y-4">
  <h2 className="text-lg font-bold text-foreground">Informations de commande</h2>
 
  {/* Multi-traiteur warning */}
@@ -1004,7 +1004,7 @@ export default function CartPage() {
  }}
  onBlur={() => phone.trim() && flashSaved('phone')}
  placeholder="0696 XX XX XX"
- className={`w-full px-3 py-2.5 rounded-xl border text-sm outline-none ${
+ className={`w-full bg-card text-foreground px-3 py-2.5 rounded-xl border text-sm outline-none ${
  phoneError
  ?'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
  :'border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30'
@@ -1034,7 +1034,7 @@ export default function CartPage() {
  onChange={(e) => setEmail(e.target.value)}
  onBlur={() => email.trim() && flashSaved('email')}
  placeholder="nom@exemple.fr"
- className="w-full px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none"
+ className="w-full bg-card text-foreground px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none"
  />
  {savedField ==='email' && (
  <span className="inline-flex items-center gap-1 text-xs text-success font-semibold mt-1 animate-pulse">
@@ -1059,7 +1059,7 @@ export default function CartPage() {
  if (commune.trim()) flashSaved('commune');
  }}
  placeholder="Fort-de-France, Lamentin..."
- className="w-full px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none"
+ className="w-full bg-card text-foreground px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none"
  />
  {savedField ==='commune' && (
  <span className="inline-flex items-center gap-1 text-xs text-success font-semibold mt-1 animate-pulse">
@@ -1067,7 +1067,7 @@ export default function CartPage() {
  </span>
  )}
  {showSuggestions && communeSuggestions.length > 0 && (
- <div className="absolute z-10 w-full mt-1 bg-white border border-primary/200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+ <div className="absolute z-10 w-full mt-1 bg-card border border-primary/200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
  {communeSuggestions.map((name) => (
  <button
  key={name}
@@ -1165,7 +1165,7 @@ export default function CartPage() {
  value={autreCreneau}
  onChange={(e) => setAutreCreneau(e.target.value)}
  placeholder="Précisez votre créneau..."
- className="w-full px-3 py-2 rounded-xl border border-primary/200 focus:border-primary/400 text-sm outline-none mt-1"
+ className="w-full bg-card text-foreground px-3 py-2 rounded-xl border border-primary/200 focus:border-primary/400 text-sm outline-none mt-1"
  />
  )}
  </div>
@@ -1183,7 +1183,7 @@ export default function CartPage() {
  onBlur={() => notes.trim() && flashSaved('notes')}
  placeholder="Allergies, préférences, instructions spéciales..."
  rows={3}
- className="w-full px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none resize-none"
+ className="w-full bg-card text-foreground px-3 py-2.5 rounded-xl border border-input focus:border-primary/400 focus:ring-2 focus:ring-ring/30 text-sm outline-none resize-none"
  />
  {savedField ==='notes' && (
  <span className="inline-flex items-center gap-1 text-xs text-success font-semibold mt-1 animate-pulse">
@@ -1215,7 +1215,7 @@ export default function CartPage() {
  </div>
  </div>
  </div>
- <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/20 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] backdrop-blur lg:hidden">
+ <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/20 bg-card/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] backdrop-blur lg:hidden">
  <button
  type="button"
  onClick={handleWhatsAppClick}
