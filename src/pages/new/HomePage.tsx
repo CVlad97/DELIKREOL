@@ -290,9 +290,9 @@ export default function HomePage() {
 
               <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
-                  <img src={publicAsset('vendors/langouste-house/langouste-entiere-bbq.jpg')} alt="Langouste préparée par Langouste House, photo du partenaire" loading="lazy" className="h-44 w-full object-cover sm:h-full"/>
+                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
                   <div className="space-y-2 p-4 sm:p-5">
-                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Partenaire pilote prioritaire · offre sur devis</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
                     <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
                     <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
                     <div className="flex flex-wrap gap-2">
@@ -418,7 +418,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <div className="p-5 pt-7">
-                    {partner.portraitImage && <img src={partner.portraitImage} alt={`Portrait de ${partner.name}`} className="mb-3 h-16 w-16 rounded-full object-cover ring-2 ring-orange-100" loading="lazy" />}
+                    {(partner.portraitImage || partnerIdentityUrl(partner.slug) || partner.heroImage) && <img src={partner.portraitImage || partnerIdentityUrl(partner.slug) || partner.heroImage || undefined} alt={partner.portraitImage ? `Portrait de ${partner.name}` : `Visuel de ${partner.name}`} className={`mb-3 h-16 w-16 rounded-full ring-2 ring-orange-100 ${partner.portraitImage ? 'object-cover' : 'bg-white object-contain p-1'}`} loading="lazy" onError={e => { const img = e.currentTarget; const fallback = partnerIdentityUrl(partner.slug) || partner.heroImage; if (fallback && img.getAttribute('src') !== fallback) { img.src = fallback; img.alt = `Visuel de ${partner.name}`; img.className = 'mb-3 h-16 w-16 rounded-full bg-white object-contain p-1 ring-2 ring-orange-100'; } else { img.style.display = 'none'; } }} />}
                     <h3 className="text-xl font-black tracking-tight text-[#173f32] transition group-hover:text-[#cc460f]">{partner.name}</h3>
                     <p className="mt-1 min-h-[44px] line-clamp-2 text-sm font-semibold leading-relaxed text-[#6c6157]">{partner.offer}</p>
                     {partner.slug === 'goute-mwen' && <p className="mt-1 text-xs text-[#6c6157]">Illustration fournie · IA</p>}
