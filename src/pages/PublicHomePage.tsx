@@ -1820,6 +1820,7 @@ export function PublicHomePage() {
  </div>
  <div className="mt-5 rounded-2xl border border-white/20 bg-black/15 p-4">
  {({
+ 'cocos-food': 'vendors/coco/logo-officiel-20261204.webp',
  'langouste-house': 'vendors/langouste-house/bandeau-original.jpg',
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
@@ -1828,6 +1829,7 @@ export function PublicHomePage() {
  } as Record<string, string>)[space.slug] ? (
  <div className="grid h-40 place-items-center overflow-hidden rounded-xl bg-white p-3 sm:h-48">
  <img loading="lazy" src={`${import.meta.env.BASE_URL}${({
+ 'cocos-food': 'vendors/coco/logo-officiel-20261204.webp',
  'langouste-house': 'vendors/langouste-house/bandeau-original.jpg',
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
