@@ -23,3 +23,9 @@ describe('delivery activation must fail closed', () => {
    expect(cart).toContain('deliveryAddress.trim().length < 10');
  });
 });
+
+describe('public checkout composition persistence', () => {
+  it('passes an object, not JSON null, for unconfigured menu options', () => {
+    expect(checkout).toContain('selected_options: selectedOptions ?? { appetizers: [], sides: [], drinks: [], sauces: [], condiments: [] }');
+  });
+});

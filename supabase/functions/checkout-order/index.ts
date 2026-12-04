@@ -321,7 +321,8 @@ Deno.serve(async (req: Request) => {
         subtotal: subtotalCents / 100,
         total: subtotalCents / 100,
         vendor_commission: commissionCents / 100,
-        selected_options: selectedOptions,
+        // JSONB `null` does not satisfy the DB object-or-SQL-NULL constraint.
+        selected_options: selectedOptions ?? { appetizers: [], sides: [], drinks: [], sauces: [], condiments: [] },
       };
     });
 
@@ -397,7 +398,7 @@ Deno.serve(async (req: Request) => {
         item.selected_options.condiments.length ? `condiment(s): ${item.selected_options.condiments.join(", ")}` : "",
         item.selected_options.instructions ? `consigne: ${item.selected_options.instructions}` : "",
       ].filter(Boolean).join("; ");
-      return [`${item.product_name}: ${details}`];
+      return details ? [`${item.product_name}: ${details}`] : [];
     });
     const customerNotes = sanitizeText(body.notes, 1000);
     const securedNotes = [customerNotes, compositionNotes.length ? `Composition des menus:\n${compositionNotes.join("\n")}` : ""].filter(Boolean).join("\n\n").slice(0, 1000);
@@ -505,7 +506,7 @@ Deno.serve(async (req: Request) => {
     )) {
       return json(req, { error: "Ce paiement a déjà été utilisé pour une autre commande.", code: "PAYMENT_EXTERNAL_ID_COLLISION" }, 409);
     }
-    console.error("[checkout-order] error", error instanceof Error ? error.message : String(error));
+    console.error("[checkout-order] error", error instanceof Error ? error.message : (error && typeof error === "object" ? JSON.stringify({code: (error as {code?: unknown}).code, message: (error as {message?: unknown}).message, details: (error as {details?: unknown}).details, hint: (error as {hint?: unknown}).hint}) : String(error)));
     return json(req, { error: "Unable to create order" }, 500);
   }
 });
