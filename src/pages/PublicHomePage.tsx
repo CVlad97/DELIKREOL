@@ -1826,14 +1826,14 @@ export function PublicHomePage() {
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
  'sweet-family-traiteur-orianne': 'vendors/sweet-family/logo-menu-20260618.webp',
  } as Record<string, string>)[space.slug] ? (
- <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-xl bg-white px-5 py-4 sm:min-h-48">
+ <div className="grid h-40 place-items-center overflow-hidden rounded-xl bg-white p-3 sm:h-48">
  <img loading="lazy" src={`${import.meta.env.BASE_URL}${({
  'langouste-house': 'vendors/langouste-house/bandeau-original.jpg',
  'les-delices-de-ninice': 'vendors/ninice/logo-les-delices-de-ninice.webp',
  'saveurs-dafrique': 'vendors/saveurs-afrique/logo-officiel-20261123.jpg',
  'snack-save-peyia': 'vendors/save-peyia/identite-extraite-menu-20260710.webp',
  'sweet-family-traiteur-orianne': 'vendors/sweet-family/logo-menu-20260618.webp',
- } as Record<string, string>)[space.slug]}`} alt={`Logo ou identité transmise par ${space.name}`} className="max-h-36 w-full object-contain sm:max-h-40" />
+ } as Record<string, string>)[space.slug]}`} alt={`Logo ou identité transmise par ${space.name}`} className="block h-full w-full min-h-0 min-w-0 object-contain object-center" />
  </div>
  ) : (
  <div className="flex min-h-40 items-center justify-center rounded-xl border border-white/20 bg-black/30 px-6 text-center"><strong className="text-3xl font-black leading-tight text-white">{space.name}</strong></div>

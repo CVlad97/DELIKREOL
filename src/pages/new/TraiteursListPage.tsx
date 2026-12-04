@@ -194,13 +194,13 @@ export function TraiteursListPage() {
                 )}
                 <div className="relative z-10 mt-9 flex w-full max-w-[340px] flex-col items-center gap-3">
                   {traiteur.name === 'Langouste House' || partnerIdentityUrl(traiteur.slug) ? (
-                    <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-white p-4 shadow-xl sm:h-44">
+                    <div className="grid h-36 w-full place-items-center overflow-hidden rounded-2xl border border-white/80 bg-white p-3 shadow-xl sm:h-40">
                       <img
                         loading="lazy"
                         decoding="async"
                         src={traiteur.name === 'Langouste House' ? `${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg` : partnerIdentityUrl(traiteur.slug)!}
                         alt={`Identité visuelle de ${traiteur.name} issue des fichiers du partenaire`}
-                        className="h-full w-full object-contain"
+                        className="block h-full w-full min-h-0 min-w-0 object-contain object-center"
                       />
                     </div>
                   ) : (
