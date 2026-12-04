@@ -58,8 +58,8 @@ const WHATSAPP_NUMBER ='596696653589';
 const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = 'delikreol_checkout_idempotency_v1';
 const LAST_WHATSAPP_ORDER_STORAGE_KEY = 'delikreol_last_whatsapp_order_v1';
 const RELAY_POINTS_ENABLED = import.meta.env.VITE_ENABLE_RELAY_POINTS === 'true';
-const LIVE_DELIVERY_ENABLED = import.meta.env.VITE_ENABLE_LIVE_DELIVERY === 'true';
-const ACTIVE_DELIVERY_COMMUNES = (import.meta.env.VITE_ACTIVE_DELIVERY_COMMUNES || '').split(',').map(normalizeCommuneQuery).filter(Boolean);
+// Kill-switch explicite; sinon disponibilité uniquement vérifiée par le backend.
+const LIVE_DELIVERY_ENABLED = import.meta.env.VITE_ENABLE_LIVE_DELIVERY !== 'false';
 export function isDeliveryZoneAvailable(commune: string, enabled: boolean, zones: string[]) {
  return enabled && !!commune.trim() && zones.includes(normalizeCommuneQuery(commune));
 }
@@ -140,12 +140,14 @@ function formatPhoneError(): string {
  return'Merci d\'indiquer un numéro WhatsApp valide, par exemple 0696 XX XX XX ou +596 696 XX XX XX.';
 }
 
-function buildCartFingerprint(items: CartItem[], mode: string, phone: string, email: string) {
+function buildCartFingerprint(items: CartItem[], mode: string, phone: string, email: string, commune: string, address: string) {
  return JSON.stringify({
  items: items.map((item) => ({ id: item.id, quantity: item.quantity, selected_options: item.selected_options })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
  mode,
  phone: phone.replace(/\s+/g, ''),
  email: email.trim().toLowerCase(),
+ commune: normalizeCommuneQuery(commune),
+ address: address.trim().toLowerCase(),
  });
 }
 
@@ -172,6 +174,7 @@ function buildWhatsAppOrderMessage(params: {
  mode:'retrait' |'relais' |'livraison';
  commune: string;
  creneauText: string;
+ deliveryAddress: string;
  notes: string;
  traiteurs: string[];
  phone: string;
@@ -179,7 +182,7 @@ function buildWhatsAppOrderMessage(params: {
  paymentLabel?: string;
  paymentReference?: string;
 }): string {
- const { items, total, mode, commune, creneauText, notes, traiteurs, phone, orderId, paymentLabel, paymentReference } = params;
+ const { items, total, mode, commune, creneauText, deliveryAddress, notes, traiteurs, phone, orderId, paymentLabel, paymentReference } = params;
  const modeFee = DELIVERY_FEES[mode]?.fee || 0;
  const partnerGroups = groupItemsByPartner(items);
  const productList = partnerGroups
@@ -206,6 +209,7 @@ function buildWhatsAppOrderMessage(params: {
  productList,'',
  `Total : ${(total + modeFee).toFixed(2).replace('.',',')} € (dont ${modeFee.toFixed(2).replace('.',',')} € de ${mode ==='retrait' ?'retrait' : mode ==='relais' ?'point relais' :'livraison'})`,
  `Commune : ${commune ||'Non précisée'}`,
+ mode === 'livraison' ? `Adresse : ${deliveryAddress}` : '',
  `Type : ${mode ==='retrait' ?'Retrait' : mode ==='relais' ?'Point relais' :'Livraison'}`,
  `Créneau(x) souhaité(s) : ${creneauText ||'Non précisé'}`,
  `Traiteur : ${traiteurText}`,
@@ -213,7 +217,7 @@ function buildWhatsAppOrderMessage(params: {
  paymentReference ? `Référence paiement : ${paymentReference}` :'',
  phone ? `Téléphone : ${phone}` :'','',
  mode ==='livraison'
- ? `Livraison éloignée possible à partir de 40 € de commande, selon validation du prestataire et disponibilité DeliKreol.`
+ ? `Livraison sous réserve de confirmation du livreur et de son secteur.`
  :'',
  notes ? `\nMessage : ${notes}` :'','','Merci de confirmer la disponibilité avec le prestataire.',
  ]
@@ -233,7 +237,23 @@ export default function CartPage() {
  const [communeSuggestions, setCommuneSuggestions] = useState<string[]>([]);
  const [showSuggestions, setShowSuggestions] = useState(false);
  const [mode, setMode] = useState<'retrait' |'relais' |'livraison'>('retrait');
- const deliveryAvailable = isDeliveryZoneAvailable(commune, LIVE_DELIVERY_ENABLED, ACTIVE_DELIVERY_COMMUNES);
+ const [deliveryAddress, setDeliveryAddress] = useState('');
+ const [verifiedDeliveryCommunes, setVerifiedDeliveryCommunes] = useState<string[]>([]);
+ const deliveryAvailable = isDeliveryZoneAvailable(commune, LIVE_DELIVERY_ENABLED, verifiedDeliveryCommunes);
+ useEffect(() => {
+   let cancelled = false;
+   setVerifiedDeliveryCommunes([]);
+   if (!LIVE_DELIVERY_ENABLED || !isSupabaseConfigured || !commune.trim()) return;
+   const check = async () => {
+     try {
+       const { data, error } = await supabase.functions.invoke('delivery-availability', { body: { commune: commune.trim() } });
+       if (!cancelled) setVerifiedDeliveryCommunes(!error && data?.available === true ? [commune.trim()] : []);
+     } catch { if (!cancelled) setVerifiedDeliveryCommunes([]); }
+   };
+   const timer = window.setTimeout(() => { void check(); }, 350);
+   const interval = window.setInterval(() => { void check(); }, 30000);
+   return () => { cancelled = true; window.clearTimeout(timer); window.clearInterval(interval); };
+ }, [commune]);
  useEffect(() => { if (mode === 'livraison' && !deliveryAvailable) setMode('retrait'); }, [mode, deliveryAvailable]);
  const [selectedCreneaux, setSelectedCreneaux] = useState<string[]>([]);
  const [autreCreneau, setAutreCreneau] = useState('');
@@ -276,6 +296,7 @@ export default function CartPage() {
  setPreparedMessage('');
  sessionStorage.removeItem(LAST_WHATSAPP_ORDER_STORAGE_KEY);
  setCommune('');
+ setDeliveryAddress('');
  setCreneau('');
  setSelectedCreneaux([]);
  setAutreCreneau('');
@@ -346,7 +367,7 @@ export default function CartPage() {
 
  const createPublicOrder = async (provider: PaymentProviderId) => {
  const deliveryFee = DELIVERY_FEES[mode]?.fee || 0;
- const fingerprint = buildCartFingerprint(items, mode, phone, email);
+ const fingerprint = buildCartFingerprint(items, mode, phone, email, commune, mode === 'livraison' ? deliveryAddress : '');
  const idempotencyKey = getStableCheckoutIdempotencyKey(provider, fingerprint);
  const provisionalOrderNumber = generateOrderId();
  const paymentReference = buildPaymentReference(provisionalOrderNumber, provider);
@@ -360,6 +381,7 @@ export default function CartPage() {
  })),
  commune,
  mode,
+ address: mode === 'livraison' ? deliveryAddress.trim() : undefined,
  phone,
  email,
  notes,
@@ -395,6 +417,7 @@ export default function CartPage() {
 
  const validateOrderForm = () => {
  if (mode === 'livraison' && !deliveryAvailable) { showError('Livraison indisponible dans cette commune. Choisissez le Click & Collect.'); return false; }
+ if (mode === 'livraison' && deliveryAddress.trim().length < 10) { showError('Merci d’indiquer une adresse de livraison précise (rue, bâtiment, repère).'); return false; }
  // Panier vide
  if (items.length === 0) {
  showError('Votre panier est vide. Ajoutez un plat avant de préparer une demande.');
@@ -472,6 +495,7 @@ export default function CartPage() {
  total_amount: total + deliveryFee,
  delivery_fee: deliveryFee,
  delivery_type: mode,
+ address: mode === 'livraison' ? deliveryAddress.trim() : null,
  commune,
  creneaux: getCreneauText(),
  notes,
@@ -540,6 +564,7 @@ export default function CartPage() {
  mode,
  commune,
  creneauText: getCreneauText(),
+ deliveryAddress: mode === 'livraison' ? deliveryAddress.trim() : '',
  notes,
  traiteurs,
  phone,
@@ -855,11 +880,11 @@ export default function CartPage() {
 
  {/* Payment provider */}
  <div className="bg-white rounded-2xl border border-primary/100 p-6 space-y-4">
- <h2 className="text-lg font-bold text-foreground">Moyen de paiement</h2>
+ <h2 className="text-lg font-bold text-foreground">Confirmation ou paiement</h2>
  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
  {PAYMENT_PROVIDERS.filter((provider) => isCustomerSelectablePaymentProvider(provider.id)).map((provider) => {
  const active = paymentProvider === provider.id;
- const Icon = provider.id ==='sumup' ? CreditCard : provider.id ==='cash_on_delivery' ? Banknote : provider.id ==='crypto_wallet' ? Wallet : Landmark;
+ const Icon = provider.id ==='request_only' ? MessageCircle : provider.id ==='sumup' ? CreditCard : provider.id ==='cash_on_delivery' ? Banknote : provider.id ==='crypto_wallet' ? Wallet : Landmark;
  return (
  <button
  key={provider.id}
@@ -1102,6 +1127,13 @@ export default function CartPage() {
  <p className="mt-2 text-xs font-semibold text-amber-800">Click & Collect disponible chez le traiteur. La livraison est proposée uniquement dans les communes couvertes par notre réseau actif.</p>
  )}
  </div>
+ {mode === 'livraison' && (
+   <div className="mt-3">
+     <label htmlFor="delivery-address" className="mb-1.5 block text-sm font-bold text-foreground">Adresse précise de livraison *</label>
+     <textarea id="delivery-address" value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} maxLength={240} rows={3} placeholder="Rue, résidence, étage, point de repère" className="w-full rounded-xl border border-input bg-card p-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30" />
+     <p className="mt-1 text-xs text-muted-foreground">L’adresse est utilisée uniquement pour préparer la livraison.</p>
+   </div>
+ )}
 
  {/* Créneaux - checkboxes */}
  <div>
