@@ -330,12 +330,13 @@ export function TraiteurDetailPage() {
                 <div className="flex h-28 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-3 shadow-lg">
                   <img src={`${import.meta.env.BASE_URL}${identityLogoFile}`} alt={`Identité visuelle de ${traiteur.name}`} loading="lazy" className="h-full w-full object-contain" />
                 </div>
-              ) : traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
+              ) : null}
+              {traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
                 <img src={traiteur.portraitImage} alt={`Photo de présentation de ${traiteur.name}`} loading="lazy" className="h-28 w-36 shrink-0 rounded-xl bg-white/10 object-cover" />
               ) : null}
               <div>
                 <h2 className="text-xl font-black sm:text-2xl">L’univers de {traiteur.name}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.specialty || traiteur.offer}</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
                 <p className="mt-2 text-xs text-white/75">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
               </div>
             </section>

@@ -164,22 +164,22 @@ function resolvePortraitImage(name: string) {
     return null;
   }
   if (name === "Coco's Food") {
-    return driveReimportGalleries.coco[1] ?? null;
+    return null;
   }
   if (name === "Saveurs d'Afrique") {
     return null;
   }
   if (name === 'Snack Savè Peyi\u2019A') {
-    return driveReimportGalleries.savePeyia[1] ?? null;
+    return null;
   }
   if (name === 'Sweet Family Traiteur Orianne') {
-    return driveReimportGalleries.sweetFamily[1] ?? null;
+    return null;
   }
   if (name === 'Gouté Mwen') {
-    return driveReimportPortraits.gouteMwen;
+    return null;
   }
   if (name === 'Chef à Mada') {
-    return assetFromPublic('vendors/chef-a-mada/logo.jpg');
+    return null;
   }
   return null;
 }
