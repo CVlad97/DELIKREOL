@@ -61,8 +61,8 @@ export type TraiteurSpace = {
 
 const allPartnerProfiles: PartnerProfile[] = [...partnerProfiles, ...additionalPartnerProfiles];
 
-export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco']);
-export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco']);
+export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
+export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
 
 const optimizedCoverSlugs = new Set([
   'cocos-food', 'les-delices-de-ninice', 'snack-save-peyia',
