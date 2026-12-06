@@ -79,6 +79,7 @@ type ProductRow = {
 
 // Paiement a l'avance uniquement : cash_on_delivery retire (regle commerciale).
 const BASE_PAYMENT_PROVIDERS = new Set([
+  "request_only",
   "qonto_transfer",
   "revolut_transfer",
 ]);
@@ -87,6 +88,7 @@ function resolveAllowedPaymentProviders(): Set<string> {
   const providers = new Set(BASE_PAYMENT_PROVIDERS);
   if (Deno.env.get("ENABLE_CRYPTO_PAYMENT") === "true") providers.add("crypto_wallet");
   if (Deno.env.get("ENABLE_EXTERNAL_PAYMENT_LINK") === "true") providers.add("external_payment_link");
+  if (Deno.env.get("ENABLE_SUMUP_PAYMENT") === "true" && Deno.env.get("DELIKREOL_SUMUP_MERCHANT_APPROVED") === "true") providers.add("sumup");
   return providers;
 }
 
@@ -319,7 +321,8 @@ Deno.serve(async (req: Request) => {
         subtotal: subtotalCents / 100,
         total: subtotalCents / 100,
         vendor_commission: commissionCents / 100,
-        selected_options: selectedOptions,
+        // JSONB `null` does not satisfy the DB object-or-SQL-NULL constraint.
+        selected_options: selectedOptions ?? { appetizers: [], sides: [], drinks: [], sauces: [], condiments: [] },
       };
     });
 
@@ -332,6 +335,27 @@ Deno.serve(async (req: Request) => {
     const mode = sanitizeText(body.delivery_mode || body.mode, 32) || "retrait";
     const delivery = DELIVERY_FEES[mode];
     if (!delivery) return json(req, { error: "delivery_mode invalide" }, 400);
+    // Fail closed on fulfillment: UI flags or user input must not create undeliverable orders.
+    const deliveryCommune = sanitizeText(body.commune, 120);
+    if (delivery.type === "home_delivery") {
+      const address = sanitizeText(body.address, 240);
+      if (!deliveryCommune || address.length < 10) return json(req, {error: "Commune et adresse précise requises pour la livraison"}, 400);
+      const today = new Date().toISOString().slice(0, 10);
+      const {count, error: coverageError} = await admin.from("drivers")
+        .select("id", {head: true, count: "exact"})
+        .eq("is_active", true).eq("is_available", true).eq("status", "active")
+        .eq("commune", deliveryCommune).not("user_id", "is", null)
+        .not("insurance_policy_number", "is", null).gte("insurance_expiry_date", today);
+      if (coverageError) return json(req, {error: "Vérification du réseau livreurs impossible. Choisissez le Click & Collect."}, 503);
+      if (!count) return json(req, {error: "Aucun livreur actif, disponible et assuré pour cette commune. Choisissez le Click & Collect."}, 409);
+    }
+    if (delivery.type === "relay_point") {
+      if (!deliveryCommune) return json(req, {error: "Commune requise pour le point relais"}, 400);
+      const {count, error: relayError} = await admin.from("relay_points")
+        .select("id", {head: true, count: "exact"})
+        .eq("is_active", true).eq("status", "active").eq("commune", deliveryCommune);
+      if (relayError || !count) return json(req, {error: "Aucun point relais actif pour cette commune. Choisissez le Click & Collect."}, 409);
+    }
     const subtotalCents = orderItems.reduce((sum, item) => sum + Math.round(Number(item.subtotal) * 100), 0);
     const totalCents = subtotalCents + delivery.cents;
     if (totalCents <= 0) return json(req, { error: "Total commande invalide" }, 400);
@@ -374,7 +398,7 @@ Deno.serve(async (req: Request) => {
         item.selected_options.condiments.length ? `condiment(s): ${item.selected_options.condiments.join(", ")}` : "",
         item.selected_options.instructions ? `consigne: ${item.selected_options.instructions}` : "",
       ].filter(Boolean).join("; ");
-      return [`${item.product_name}: ${details}`];
+      return details ? [`${item.product_name}: ${details}`] : [];
     });
     const customerNotes = sanitizeText(body.notes, 1000);
     const securedNotes = [customerNotes, compositionNotes.length ? `Composition des menus:\n${compositionNotes.join("\n")}` : ""].filter(Boolean).join("\n\n").slice(0, 1000);
@@ -436,7 +460,8 @@ Deno.serve(async (req: Request) => {
 
     let partnerNotificationQueued = false;
     let partnerNotificationError: string | null = null;
-    if (partnerPhone) {
+    // A redirect to a SumUp checkout is not proof of payment.
+    if (partnerPhone && paymentProvider !== "sumup" && paymentProvider !== "request_only") {
       const testMarker = securedNotes.toUpperCase().includes("TEST TECHNIQUE") ? " · TEST TECHNIQUE — NE PAS PRÉPARER" : "";
       const partnerMessage = `DELIKREOL · Nouvelle commande ${order.order_number} · ${(totalCents / 100).toFixed(2)} € · ${delivery.type === "pickup" ? "retrait" : delivery.type === "relay_point" ? "point relais" : "livraison"}${testMarker}. Ouvrez votre espace DELIKREOL pour accepter ou refuser.`;
       const { error: notificationError } = await admin.from("partner_notifications").insert({
@@ -481,7 +506,7 @@ Deno.serve(async (req: Request) => {
     )) {
       return json(req, { error: "Ce paiement a déjà été utilisé pour une autre commande.", code: "PAYMENT_EXTERNAL_ID_COLLISION" }, 409);
     }
-    console.error("[checkout-order] error", error instanceof Error ? error.message : String(error));
+    console.error("[checkout-order] error", error instanceof Error ? error.message : (error && typeof error === "object" ? JSON.stringify({code: (error as {code?: unknown}).code, message: (error as {message?: unknown}).message, details: (error as {details?: unknown}).details, hint: (error as {hint?: unknown}).hint}) : String(error)));
     return json(req, { error: "Unable to create order" }, 500);
   }
 });

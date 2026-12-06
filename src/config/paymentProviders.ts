@@ -1,4 +1,5 @@
 export type PaymentProviderId =
+  | 'request_only'
   | 'qonto_transfer'
   | 'revolut_transfer'
   | 'cash_on_delivery'
@@ -43,6 +44,13 @@ export const PAYMENT_STATUSES: PaymentStatus[] = [
 ];
 
 export const PAYMENT_PROVIDERS: PaymentProvider[] = [
+  {
+    id: 'request_only',
+    label: 'Demande de disponibilité sans paiement',
+    shortLabel: 'Demande sans paiement',
+    description: 'Demande de réservation à confirmer avec DELIKREOL et le traiteur. Aucun paiement ne sera demandé et aucune préparation ne doit commencer avant validation.',
+    status: 'manual',
+  },
   {
     id: 'qonto_transfer',
     label: 'Virement Qonto',
@@ -134,7 +142,7 @@ export function isCustomerSelectablePaymentProvider(id: PaymentProviderId): bool
 }
 
 export function buildPaymentReference(orderNumber: string, providerId: PaymentProviderId): string {
-  const prefix = providerId === 'qonto_transfer' ? 'QONTO'
+  const prefix = providerId === 'request_only' ? 'DEMANDE' : providerId === 'qonto_transfer' ? 'QONTO'
     : providerId === 'revolut_transfer' ? 'REVOLUT'
       : providerId === 'crypto_wallet' ? 'CRYPTO'
         : providerId === 'cash_on_delivery' ? 'COD'

@@ -65,6 +65,8 @@ export default function HomePage() {
   const [geoPosition, setGeoPosition] = useState<Coords | null>(null);
   const [geoFeedback, setGeoFeedback] = useState('');
   const [nearbyProductIndex, setNearbyProductIndex] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [zoomImage, setZoomImage] = useState<{src: string; name: string} | null>(null);
 
   useEffect(() => {
     trackPublicView();
@@ -154,12 +156,12 @@ export default function HomePage() {
   }, [productsNow]);
 
   useEffect(() => {
-    if (productsNow.length < 2) return undefined;
+    if (productsNow.length < 2 || carouselPaused || zoomImage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
       setNearbyProductIndex((current) => (current + 1) % productsNow.length);
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [productsNow.length]);
+  }, [productsNow.length, carouselPaused, zoomImage]);
 
   const nearbyProduct = productsNow[nearbyProductIndex] || productsNow[0] || null;
   const activePartnerCount = partners.length;
@@ -288,9 +290,9 @@ export default function HomePage() {
 
               <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
-                  <img src={publicAsset('vendors/langouste-house/langouste-entiere-bbq.jpg')} alt="Langouste préparée par Langouste House, photo du partenaire" loading="lazy" className="h-44 w-full object-cover sm:h-full"/>
+                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
                   <div className="space-y-2 p-4 sm:p-5">
-                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Partenaire pilote prioritaire · offre sur devis</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
                     <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
                     <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
                     <div className="flex flex-wrap gap-2">
@@ -308,15 +310,14 @@ export default function HomePage() {
               {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
               <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
 
+              {zoomImage && <div role="dialog" aria-modal="true" aria-label={zoomImage.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoomImage(null)} onKeyDown={e => { if(e.key === 'Escape') setZoomImage(null); }}><div className="max-w-3xl" onClick={e => e.stopPropagation()}><button autoFocus type="button" className="mb-2 rounded-full bg-white px-4 py-2 font-bold text-black" onClick={() => setZoomImage(null)}>Fermer ×</button><img src={zoomImage.src} alt={zoomImage.name} className="max-h-[75vh] w-full rounded-xl object-contain" /></div></div>}
               {nearbyProduct && (
                 <div className="mt-5 max-w-4xl overflow-hidden rounded-[1.75rem] bg-white/95 shadow-[0_18px_55px_rgba(70,38,15,0.18)] ring-1 ring-orange-100 backdrop-blur" aria-live="polite">
                   <div className="grid min-h-36 grid-cols-[120px_1fr] sm:grid-cols-[180px_1fr]">
-                    <img
-                      key={nearbyProduct.id}
-                      src={safeImage(nearbyProduct.image)}
-                      alt={nearbyProduct.name}
-                      className="h-full w-full animate-[fadeIn_.45s_ease-out] object-cover"
-                    />
+                    <button type="button" className="relative min-h-44 overflow-hidden" aria-label={`Agrandir ${nearbyProduct.name}`} onClick={() => setZoomImage({src: safeImage(nearbyProduct.image), name: nearbyProduct.name})}>
+                    <img key={nearbyProduct.id} src={safeImage(nearbyProduct.image)} alt={nearbyProduct.name} className="h-full w-full object-cover transition-transform hover:scale-105" />
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">Zoom +</span>
+                    </button>
                     <div className="flex min-w-0 flex-col justify-center p-4 sm:p-5">
                       <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#09614f]">
                         Commander près de chez vous
@@ -338,6 +339,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="flex justify-center gap-1.5 border-t border-orange-100 py-2" aria-label="Plats proposés">
+                    <button type="button" className="mr-2 text-xs font-bold text-[#173f32]" onClick={() => setCarouselPaused(v => !v)}>{carouselPaused ? "Reprendre" : "Pause"}</button>
                     {productsNow.map((product, index) => (
                       <button
                         key={product.id}
@@ -368,16 +370,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="relative hidden min-h-[440px] items-end justify-end lg:flex">
-              <div className="absolute right-0 top-40 max-w-xs rounded-[2rem] bg-white/95 p-6 shadow-[0_20px_70px_rgba(70,38,15,0.2)] ring-1 ring-orange-100">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-[#d54510]"><ChefHat className="h-7 w-7" /></span>
-                  <p className="text-lg font-black leading-tight">Le goût<br />de chez nous</p>
-                </div>
-                <p className="text-sm font-semibold text-[#4b5f55]">
-                  Des plats préparés avec passion, par des artisans martiniquais.
-                </p>
-              </div>
+            <div className="relative hidden min-h-[440px] items-center justify-center lg:flex">
+              {nearbyProduct && <article className="w-full max-w-xl overflow-hidden rounded-[2rem] bg-[#173f32] p-3 text-white shadow-2xl">
+                <button type="button" className="relative block w-full overflow-hidden rounded-[1.5rem]" onClick={() => setZoomImage({src: safeImage(nearbyProduct.image), name: nearbyProduct.name})} aria-label={`Voir en gros plan ${nearbyProduct.name}`}>
+                  <img src={safeImage(nearbyProduct.image)} alt={nearbyProduct.name} className="aspect-[4/3] w-full object-cover" />
+                  <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-4 py-2 text-sm">Zoom +</span>
+                </button>
+                <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-sm text-white/80">{nearbyProduct.vendor}</p><h2 className="text-2xl font-black">{nearbyProduct.name}</h2></div><Link to={`/produit/${nearbyProduct.id}`} className="rounded-full bg-[#cc460f] px-4 py-3 font-bold text-white">{formatEuro(nearbyProduct.price)}</Link></div>
+                <div className="flex justify-center gap-3 pb-3"><button type="button" onClick={() => setNearbyProductIndex(i => (i + productsNow.length - 1) % productsNow.length)} aria-label="Plat précédent">←</button><button type="button" onClick={() => setCarouselPaused(v => !v)}>{carouselPaused ? 'Reprendre' : 'Pause'}</button><button type="button" onClick={() => setNearbyProductIndex(i => (i + 1) % productsNow.length)} aria-label="Plat suivant">→</button></div>
+              </article>}
             </div>
           </div>
         </div>
@@ -417,6 +418,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <div className="p-5 pt-7">
+                    {(partner.portraitImage || partnerIdentityUrl(partner.slug) || partner.heroImage) && <img src={partner.portraitImage || partnerIdentityUrl(partner.slug) || partner.heroImage || undefined} alt={partner.portraitImage ? `Portrait de ${partner.name}` : `Visuel de ${partner.name}`} className={`mb-3 h-16 w-16 rounded-full ring-2 ring-orange-100 ${partner.portraitImage ? 'object-cover' : 'bg-white object-contain p-1'}`} loading="lazy" onError={e => { const img = e.currentTarget; const fallback = partnerIdentityUrl(partner.slug) || partner.heroImage; if (fallback && img.getAttribute('src') !== fallback) { img.src = fallback; img.alt = `Visuel de ${partner.name}`; img.className = 'mb-3 h-16 w-16 rounded-full bg-white object-contain p-1 ring-2 ring-orange-100'; } else { img.style.display = 'none'; } }} />}
                     <h3 className="text-xl font-black tracking-tight text-[#173f32] transition group-hover:text-[#cc460f]">{partner.name}</h3>
                     <p className="mt-1 min-h-[44px] line-clamp-2 text-sm font-semibold leading-relaxed text-[#6c6157]">{partner.offer}</p>
                     {partner.slug === 'goute-mwen' && <p className="mt-1 text-xs text-[#6c6157]">Illustration fournie · IA</p>}
@@ -518,6 +520,17 @@ export default function HomePage() {
                 </a>
               </div>
             </div>
+          </section>
+
+          <section id="services-numeriques" className="mt-8 rounded-[2rem] bg-white p-6 ring-1 ring-emerald-100 sm:p-8">
+            <p className="text-xs font-black uppercase tracking-widest text-[#09614f]">Services professionnels · IKABAY SOURCING</p>
+            <h2 className="mt-2 text-3xl font-black text-[#173f32]">Votre activité mérite son propre site internet</h2>
+            <p className="mt-3 text-[#5c6f66]">Traiteurs, restaurateurs, artisans et commerçants : développez votre présence numérique avec un accompagnement adapté à votre activité.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {['Création de sites vitrines', 'Menus et catalogues numériques', 'Commande en ligne et click & collect', 'WhatsApp Business et relation client', 'Automatisation des tâches', 'Hébergement et maintenance'].map(service => <div key={service} className="rounded-xl bg-emerald-50 p-4 font-bold text-[#173f32]">{service}</div>)}
+            </div>
+            <p className="mt-4 text-sm text-[#5c6f66]">Prestations sur devis personnalisé. Intégration de la livraison selon couverture et conditions validées.</p>
+            <a href="https://wa.me/596696653589?text=Bonjour%2C%20je%20souhaite%20un%20devis%20pour%20un%20service%20num%C3%A9rique." className="mt-5 inline-flex rounded-full bg-[#09614f] px-5 py-3 font-bold text-white">Demander mon devis</a>
           </section>
 
           <section className="mt-8 grid gap-4 rounded-[2rem] bg-white/90 p-5 shadow-[0_18px_60px_rgba(70,38,15,0.08)] ring-1 ring-orange-100/70 backdrop-blur md:grid-cols-3">

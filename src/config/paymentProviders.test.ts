@@ -9,6 +9,7 @@ import {
 describe('manual payment providers', () => {
   it('exposes the expected non-Stripe providers', () => {
     expect(PAYMENT_PROVIDERS.map((provider) => provider.id)).toEqual([
+      'request_only',
       'qonto_transfer',
       'revolut_transfer',
       'cash_on_delivery',
@@ -17,6 +18,11 @@ describe('manual payment providers', () => {
       'sumup',
       'stripe_disabled',
     ]);
+  });
+
+  it('offers request-only without presenting it as settled payment', () => {
+    expect(isCustomerSelectablePaymentProvider('request_only')).toBe(true);
+    expect(buildPaymentReference('DK-TEST', 'request_only')).toBe('DEMANDE-DK-TEST');
   });
 
   it('keeps Stripe unavailable to customers', () => {

@@ -382,3 +382,16 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+@layer base {
+  .dark {
+    --background: 24 18% 10%; --foreground: 35 40% 94%;
+    --card: 24 16% 15%; --card-foreground: 35 40% 94%;
+    --muted: 24 12% 20%; --muted-foreground: 30 18% 73%;
+    --primary: 25 90% 64%; --primary-foreground: 24 30% 10%;
+    --secondary: 38 80% 60%; --secondary-foreground: 24 30% 10%;
+    --accent: 156 35% 36%; --accent-foreground: 0 0% 100%;
+    --border-subtle: 25 12% 30%; --border-strong: 25 15% 50%;
+    --ring: 25 90% 64%;
+  }
+}

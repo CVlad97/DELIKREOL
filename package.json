@@ -13,6 +13,7 @@
     "preview": "npm run build && vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
+    "test:sumup": "node --test tests/sumup/*.test.cjs",
     "check:env": "node scripts/check-env.cjs",
     "sequence:status": "node scripts/sequence-status.cjs",
     "audit:routes": "node scripts/audit-routes.cjs",
