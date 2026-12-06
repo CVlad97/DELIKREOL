@@ -61,8 +61,8 @@ export type TraiteurSpace = {
 
 const allPartnerProfiles: PartnerProfile[] = [...partnerProfiles, ...additionalPartnerProfiles];
 
-export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco']);
-export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco']);
+export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
+export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
 
 const optimizedCoverSlugs = new Set([
   'cocos-food', 'les-delices-de-ninice', 'snack-save-peyia',
@@ -89,7 +89,7 @@ function resolveGalleryImages(name: string) {
   if (name === 'Les Delices de Ninice') {
     return [...driveReimportGalleries.ninice];
   }
-  if (name === 'Snack Savè Peyi\u2019A') {
+  if (name.startsWith('Snack Savè Peyi')) {
     return [...driveReimportGalleries.savePeyia];
   }
   if (name === 'Sweet Family Traiteur Orianne') {
@@ -164,22 +164,22 @@ function resolvePortraitImage(name: string) {
     return null;
   }
   if (name === "Coco's Food") {
-    return driveReimportGalleries.coco[1] ?? null;
+    return null;
   }
   if (name === "Saveurs d'Afrique") {
     return null;
   }
-  if (name === 'Snack Savè Peyi\u2019A') {
-    return driveReimportGalleries.savePeyia[1] ?? null;
+  if (name.startsWith('Snack Savè Peyi')) {
+    return assetFromPublic('vendors/save-peyia/portrait-20261204.webp');
   }
   if (name === 'Sweet Family Traiteur Orianne') {
-    return driveReimportGalleries.sweetFamily[1] ?? null;
+    return null;
   }
   if (name === 'Gouté Mwen') {
-    return driveReimportPortraits.gouteMwen;
+    return null;
   }
   if (name === 'Chef à Mada') {
-    return assetFromPublic('vendors/chef-a-mada/logo.jpg');
+    return null;
   }
   return null;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatEuro } from './traiteurs';
+import { formatEuro, getTraiteurSpaceBySlug } from './traiteurs';
 
 describe('formatEuro', () => {
   it('should format whole numbers correctly', () => {
@@ -13,5 +13,13 @@ describe('formatEuro', () => {
     expect(formatEuro(10.5)).toContain('10,50');
     expect(formatEuro(3.99)).toContain('3,99');
     expect(formatEuro(0)).toContain('0');
+  });
+});
+
+describe('Savè Peyi’A portrait from supplied photo', () => {
+  it('resolves the genuine uploaded portrait independently of apostrophe typography', () => {
+    const partner = getTraiteurSpaceBySlug('snack-save-peyia');
+    expect(partner?.portraitImage).toContain('vendors/save-peyia/portrait-20261204.webp');
+    expect(partner?.galleryImages?.length).toBeGreaterThan(0);
   });
 });

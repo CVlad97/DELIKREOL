@@ -1,5 +1,4 @@
 import { PARTNER_IDENTITY_FILES } from '../../data/partnerIdentity';
-import { langousteHouseGallery } from '../../data/langousteHouseGallery';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -108,7 +107,7 @@ export function TraiteurDetailPage() {
 
     void getVendorBySlug(slug)
       .then(({ vendor }) => {
-        if (active) setTraiteur(vendor || fallback);
+        if (active) setTraiteur(vendor && fallback ? { ...vendor, portraitImage: fallback.portraitImage } : vendor || fallback);
       })
       .finally(() => {
         if (active) setVendorLoading(false);
@@ -176,7 +175,8 @@ export function TraiteurDetailPage() {
     );
   }
 
-  const databaseMenuItems = liveProducts.map((product) => ({
+  const isNinice = traiteur.slug === 'les-delices-de-ninice';
+  const databaseMenuItems = liveProducts.filter((product) => !isNinice || !/ninice-00-(card|showcase|thumb)|spécialités les délices de ninice/i.test(`${product.image_url || ''} ${product.name}`)).map((product) => ({
     name: product.name,
     description: product.description,
     category: product.category,
@@ -195,16 +195,15 @@ export function TraiteurDetailPage() {
   const isLangousteHouse = traiteur.slug === 'langouste-house';
   const identityLogoFile = PARTNER_IDENTITY_FILES[traiteur.slug] || null;
   const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
-  const langousteCaptions = langousteHouseGallery.map(({ caption }) => caption);
   const isGouteMwen = traiteur.slug === 'goute-mwen';
-  const useContainedHero = isGouteMwen || isChefMada;
+  const useContainedHero = isGouteMwen || isChefMada || isNinice || isLangousteHouse;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
   const galleryImages = uniqueImages([
     traiteur.heroImage,
     ...(traiteur.galleryImages || []),
     ...menuItems.map((item) => item.image),
   ]);
-  const heroImage = traiteur.heroImage || firstProductImage || galleryImages[0];
+  const heroImage = isLangousteHouse ? `${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg` : isNinice ? `${import.meta.env.BASE_URL}vendors/ninice/logo-les-delices-de-ninice.webp` : traiteur.heroImage || firstProductImage || galleryImages[0];
   const partnerFallback = heroImage || traiteur.galleryImages?.[0] || traiteur.portraitImage || getThumbnailPlaceholder();
   const isVerified = traiteur.status === 'public confirmé';
   const visibleStartingAt = menuItems.length
@@ -298,15 +297,6 @@ export function TraiteurDetailPage() {
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="max-w-3xl">
-                  {isLangousteHouse && (
-                    <div className="mb-4 inline-flex max-w-[280px] rounded-xl border-2 border-[#ff7900] bg-white p-2 shadow-2xl sm:max-w-[380px]" aria-label="Identité visuelle fournie par Langouste House">
-                      <img
-                        src={`${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg`}
-                        alt="Bandeau original Langouste House transmis par Charles, conservé sans modification"
-                        className="max-h-28 w-full object-contain sm:max-h-36"
-                      />
-                    </div>
-                  )}
                   <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{traiteur.name}</h1>
                   <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-lg">
                     {traiteur.promise || traiteur.offer}
@@ -323,67 +313,25 @@ export function TraiteurDetailPage() {
             </div>
           </section>
 
-          {!isLangousteHouse && (
+          { (
             <section className={`mt-6 flex flex-col gap-4 rounded-2xl border p-5 text-white shadow-lg sm:flex-row sm:items-center sm:p-6 ${identityStyle}`} aria-label={`Univers de ${traiteur.name}`}>
               {identityLogoFile ? (
                 <div className="flex h-28 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-3 shadow-lg">
                   <img src={`${import.meta.env.BASE_URL}${identityLogoFile}`} alt={`Identité visuelle de ${traiteur.name}`} loading="lazy" className="h-full w-full object-contain" />
                 </div>
-              ) : traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
+              ) : null}
+              {traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
                 <img src={traiteur.portraitImage} alt={`Photo de présentation de ${traiteur.name}`} loading="lazy" className="h-28 w-36 shrink-0 rounded-xl bg-white/10 object-cover" />
               ) : null}
+              {isLangousteHouse && <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/terrasse.jpg`} alt="Terrasse de Langouste House" loading="lazy" className="h-28 w-36 shrink-0 rounded-xl object-cover" />}
               <div>
                 <h2 className="text-xl font-black sm:text-2xl">L’univers de {traiteur.name}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.specialty || traiteur.offer}</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
                 <p className="mt-2 text-xs text-white/75">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
               </div>
             </section>
           )}
-          {isLangousteHouse && (
-            <section className="mt-6 overflow-hidden rounded-[1.75rem] border border-[#f47719]/40 bg-[#141414] text-white shadow-2xl" aria-label="Langouste House — présentation partenaire">
-              <div className="grid items-stretch lg:grid-cols-[1.12fr_.88fr]">
-                <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
-                  <p className="text-xs font-extrabold uppercase tracking-[.24em] text-[#ff982f]">DELIKREOL × Langouste House</p>
-                  <div className="mt-5 w-full max-w-[450px] overflow-hidden rounded-xl border border-white/15 bg-white p-2 shadow-xl">
-                    <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/bandeau-original.jpg`} alt="Bandeau original fourni pour Langouste House, sans modification" className="h-auto w-full object-contain" loading="eager" />
-                  </div>
-                  <h2 className="mt-6 text-2xl font-black leading-tight sm:text-4xl">La mer à l’honneur, à Fond Lahaye</h2>
-                  <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">Découvrez la terrasse sur la plage, le traiteur et le mareyage de Langouste House. Retrouvez les photos du partenaire et consultez sa carte avant de prendre contact.</p>
-                  <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {[
-                      { label: 'Terrasse', anchor: 'terrasse' },
-                      { label: 'Traiteur', anchor: 'traiteur' },
-                      { label: 'Mareyage', anchor: 'mareyage' },
-                      { label: 'Contact', anchor: 'contact' },
-                    ].map(({ label, anchor }) => (
-                      <a key={anchor} href={`/langouste-house/?tab=${anchor}`} className="rounded-xl border border-[#ff7900]/50 bg-white/5 px-3 py-3 text-center text-sm font-bold text-white transition hover:border-[#ff7900] hover:bg-[#ff7900]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff7900]">{label}</a>
-                    ))}
-                  </div>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <a href="/langouste-house/" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#ff7900] px-6 py-3 text-sm font-black text-[#111] transition hover:bg-[#ff9a3d]">Découvrir la carte et la vitrine</a>
-                    <a href="#catalogue" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Voir les produits référencés</a>
-                  </div>
-                  <p className="mt-4 text-xs leading-5 text-white/60">Carte et prix à confirmer avec le partenaire. Les commandes en ligne ne sont pas encore ouvertes.</p>
-                </div>
-                <div className="grid min-h-[360px] grid-cols-2 gap-2 bg-[#211913] p-2 sm:min-h-[460px]">
-                  <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/langouste-entiere-bbq.jpg`} alt="Langouste grillée, photo du dossier partenaire" loading="lazy" className="col-span-2 h-56 w-full rounded-xl object-cover sm:h-72 lg:h-full" />
-                  <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/terrasse.jpg`} alt="Terrasse Langouste House" loading="lazy" className="h-36 w-full rounded-xl object-cover lg:hidden" />
-                  <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/plateau-langoustes-pochees.jpg`} alt="Plateau de langoustes" loading="lazy" className="h-36 w-full rounded-xl object-cover lg:hidden" />
-                </div>
-              </div>
-            </section>
-          )}
-          {traiteur.name === 'Langouste House' && (
-            <section className="mt-6 rounded-2xl border border-border bg-card p-4" aria-label="Photos de Langouste House">
-              <h2 className="text-xl font-bold">En images chez Langouste House</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Photos transmises par Charles. Aperçu du lieu et des préparations ; les plats présentés ne sont pas tous proposés dans la carte ci-dessous. Disponibilités à confirmer.</p>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {traiteur.galleryImages.map((image, index) => (
-                  <figure key={image}><a href={image} target="_blank" rel="noopener noreferrer" aria-label={`Agrandir : ${langousteCaptions[index] || "photo de Langouste House"}`}><img src={image} alt={langousteCaptions[index] || "Photo de Langouste House"} loading="lazy" className="h-48 w-full rounded-xl bg-secondary/10 object-contain" /></a><figcaption className="mt-2 text-sm text-muted-foreground">{langousteCaptions[index]}</figcaption></figure>
-                ))}
-              </div>
-            </section>
-          )}
+          {isLangousteHouse && <div className="mt-4"><a href="/langouste-house/" className="inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">Découvrir la carte et la vitrine</a></div>}
 
           <section className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-2xl border border-border bg-card p-4">
