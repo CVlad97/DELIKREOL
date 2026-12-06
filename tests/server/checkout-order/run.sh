@@ -23,7 +23,7 @@ trap cleanup EXIT
 node "$HERE/mock-db.mjs" >"$OUT/mock.log" 2>&1 & MOCK_PID=$!
 SUPABASE_URL=http://127.0.0.1:18999 SUPABASE_SERVICE_ROLE_KEY=local-mock-not-real \
   "$DENO" run --no-prompt --node-modules-dir=none --allow-net=127.0.0.1:18999,127.0.0.1:8000,jsr.io,registry.npmjs.org \
-  --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,ENABLE_CRYPTO_PAYMENT,ENABLE_EXTERNAL_PAYMENT_LINK \
+  --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,ENABLE_CRYPTO_PAYMENT,ENABLE_EXTERNAL_PAYMENT_LINK,ENABLE_SUMUP_PAYMENT,DELIKREOL_SUMUP_MERCHANT_APPROVED \
   --allow-read="$HERE/../../.." "$HERE/wrapper.ts" >"$OUT/deno.log" 2>&1 & DENO_PID=$!
 for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 1; done
 WRITES_FILE="$WRITE_LOG" python3 -B "$HERE/run-suite.py"
