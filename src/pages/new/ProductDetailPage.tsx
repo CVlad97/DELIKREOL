@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { BackBar } from '../../components/BackBar';
+import { ImageLightbox } from '../../components/ImageLightbox';
 import { ProductThumbnail } from '../../components/ProductThumbnail';
 import { MenuCompositionModal } from '../../components/MenuCompositionModal';
 import { mockProducts } from '../../data/mockCatalog';
@@ -40,6 +41,7 @@ export function ProductDetailPage() {
   const { addItem } = useCart();
   const { showSuccess } = useToast();
   const [quantity, setQuantity] = useState(1);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [liveProduct, setLiveProduct] = useState<ReturnType<typeof buildLiveProduct> | null>(null);
   const [showComposition, setShowComposition] = useState(false);
 
@@ -143,6 +145,7 @@ export function ProductDetailPage() {
     vendor: product.vendor,
     category: product.category,
   });
+  const canZoomPhoto = thumbnail.source === 'product';
   const vendorName = product.vendor || 'Prestataire';
   const zone = product.zone || vendorSpace?.commune || vendorSpace?.zone || 'Martinique';
   const description = product.description || 'Description à compléter avec le prestataire.';
@@ -196,11 +199,20 @@ export function ProductDetailPage() {
               aspectRatio="1 / 1"
               priority
               showFullPhoto
+              onClick={canZoomPhoto ? () => setPhotoOpen(true) : undefined}
               containerClassName="w-full"
               imgClassName="product-photo-natural"
               showBadge
             />
+            {canZoomPhoto && (
+              <button type="button" className="min-h-11 w-full border-t border-border px-4 py-2 text-sm font-bold text-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => setPhotoOpen(true)}>
+                Agrandir la photo
+              </button>
+            )}
           </section>
+          {photoOpen && canZoomPhoto && (
+            <ImageLightbox images={[{ src: thumbnail.src, alt: product.name }]} onClose={() => setPhotoOpen(false)} />
+          )}
 
           <section className="rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-wrap gap-2">
