@@ -101,8 +101,8 @@ export function CookieConsent() {
           </div>
         )}
 
-        <div className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr_1fr]">
-          <button type="button" onClick={() => setShowDetails(value => !value)} className="min-h-10 rounded-xl px-3 text-sm font-bold text-primary hover:bg-primary/5">
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[auto_1fr_1fr]">
+          <button type="button" onClick={() => setShowDetails(value => !value)} className="order-last col-span-2 min-h-10 rounded-xl px-3 text-sm font-bold text-primary hover:bg-primary/5 sm:order-none sm:col-span-1">
             {showDetails ? 'Masquer' : 'Personnaliser'}
           </button>
           {showDetails ? (

@@ -86,6 +86,7 @@ export function TraiteurDetailPage() {
   const [traiteur, setTraiteur] = useState(() => (slug ? getTraiteurSpaceBySlug(slug) || null : null));
   const [vendorLoading, setVendorLoading] = useState(true);
   const [liveProducts, setLiveProducts] = useState<PublicCatalogProduct[]>([]);
+  const [storyExpanded, setStoryExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -186,6 +187,8 @@ export function TraiteurDetailPage() {
   const showMadaBadge = MADA_BADGE_TRAITEURS.has(traiteur.name);
   const isLangousteHouse = traiteur.slug === 'langouste-house';
   const identityLogoFile = PARTNER_IDENTITY_FILES[traiteur.slug] || null;
+  const partnerStory = traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer || "";
+  const briefStory = partnerStory.length > 220 ? `${partnerStory.slice(0, 216).replace(/\s+\S*$/, "")}…` : partnerStory;
   const isGouteMwen = traiteur.slug === 'goute-mwen';
   const useContainedHero = isGouteMwen || isChefMada || isNinice || isLangousteHouse;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
@@ -261,11 +264,11 @@ export function TraiteurDetailPage() {
             <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {isVerified && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/90 px-3 py-1 text-xs font-bold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/90 px-3 py-1 text-xs font-bold text-white">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Partenaire référencé
                   </span>
                 )}
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+                <span className="rounded-full bg-[#e4ece4] px-3 py-1 text-xs font-bold text-[#355547]">
                   {traiteur.photoStatus === 'confirmée' ? 'Photos validées' : 'Visuels en validation'}
                 </span>
                 {showMadaBadge && (
@@ -289,7 +292,7 @@ export function TraiteurDetailPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="max-w-3xl">
                   <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{traiteur.name}</h1>
-                  <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-lg">
+                  <p className="mt-2 max-w-2xl text-sm text-[#526b5c] sm:text-lg">
                     {traiteur.promise || traiteur.offer}
                   </p>
                 </div>
@@ -317,7 +320,8 @@ export function TraiteurDetailPage() {
               {isLangousteHouse && <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/terrasse.jpg`} alt="Terrasse de Langouste House" loading="lazy" className="h-28 w-36 shrink-0 rounded-xl object-cover" />}
               <div>
                 <h2 className="text-xl font-black sm:text-2xl">L’univers de {traiteur.name}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-[#3d574a]">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-[#3d574a]">{storyExpanded ? partnerStory : briefStory}</p>
+                {partnerStory.length > 220 && <button type="button" className="mt-2 min-h-9 text-sm font-bold text-[#964008] underline-offset-4 hover:underline" onClick={() => setStoryExpanded((value) => !value)} aria-expanded={storyExpanded}>{storyExpanded ? "Réduire" : "Lire la suite"}</button>}
                 <p className="mt-2 text-xs text-[#64796b]">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
               </div>
             </section>
