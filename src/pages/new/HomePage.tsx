@@ -211,14 +211,14 @@ export default function HomePage() {
                 Retrait chez le traiteur · Livraison selon la commune
               </p>
 
-              <h1 className="max-w-4xl text-5xl font-black leading-[0.92] tracking-[-0.045em] text-[#075846] sm:text-7xl lg:text-[5.7rem]">
-                Commandez <span className="text-[#d54510]">créole local</span> en Martinique
+              <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.045em] text-[#075846] sm:text-7xl lg:text-[5.7rem]">
+                On mange quoi <span className="text-[#d54510]">aujourd’hui ?</span>
               </h1>
-              <p className="mt-5 max-w-2xl text-xl font-semibold text-[#4b5f55] sm:text-2xl">
-                Trouvez un plat qui vous plaît, composez votre menu et choisissez comment le récupérer.
+              <p className="mt-3 max-w-2xl text-base font-semibold text-[#4b5f55] sm:text-2xl">
+                Les saveurs péyi près de chez vous. Composez votre menu, à retirer ou à faire livrer selon disponibilité.
               </p>
 
-              <div className="mt-8 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
+              <div className="mt-4 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
                 <label className="flex items-center gap-3 rounded-[1.5rem] bg-white px-5 py-4 text-sm font-black text-[#173f32] ring-1 ring-orange-100">
                   <MapPin className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
                   <select
@@ -254,61 +254,6 @@ export default function HomePage() {
                   Géolocalisez-moi
                 </button>
               </div>
-
-              <div className="mt-6 grid max-w-2xl gap-3 sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link to="/devis" className="inline-flex items-center gap-2 rounded-full bg-[#cc460f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5" aria-label="Demander un devis traiteur pour un événement ou une entreprise">
-                  <ChefHat className="h-4 w-4" aria-hidden="true" /> Devis traiteur &amp; événements
-                </Link>
-                <Link to="/presentation" className="inline-flex items-center gap-2 rounded-full bg-[#173f32] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5">
-                  Voir la démo en 1 minute <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link to="/aide" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-[#173f32] shadow-sm ring-1 ring-orange-100 transition hover:-translate-y-0.5">
-                  Besoin d’aide pour commander ?
-                </Link>
-              </div>
-
-              <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
-                <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
-                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
-                  <div className="space-y-2 p-4 sm:p-5">
-                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
-                    <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
-                    <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Link to="/traiteur/langouste-house" className="inline-flex rounded-xl bg-[#173f32] px-4 py-2 text-sm font-bold text-white">Découvrir la fiche</Link>
-                      <Link to="/devis" className="inline-flex rounded-xl bg-[#cc460f] px-4 py-2 text-sm font-bold text-white">Demander un devis</Link>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <p className="mt-3 max-w-2xl rounded-2xl bg-white/85 px-4 py-3 text-sm font-bold leading-relaxed text-[#4b5f55] ring-1 ring-orange-100">
-                La livraison dépend du traiteur et de votre adresse. Les frais et le créneau sont confirmés avant la commande.
-              </p>
-
-              {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
-              <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
 
               {zoomImage && <div role="dialog" aria-modal="true" aria-label={zoomImage.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoomImage(null)} onKeyDown={e => { if(e.key === 'Escape') setZoomImage(null); }}><div className="max-w-3xl" onClick={e => e.stopPropagation()}><button autoFocus type="button" className="mb-2 rounded-full bg-white px-4 py-2 font-bold text-black" onClick={() => setZoomImage(null)}>Fermer ×</button><img src={zoomImage.src} alt={zoomImage.name} className="max-h-[75vh] w-full rounded-xl object-contain" /></div></div>}
               {nearbyProduct && (
@@ -354,6 +299,46 @@ export default function HomePage() {
                 </div>
               )}
 
+              <div className="mt-6 hidden max-w-2xl gap-3 sm:grid sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link to="/devis" className="inline-flex items-center gap-2 rounded-full bg-[#cc460f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5" aria-label="Demander un devis traiteur pour un événement ou une entreprise">
+                  <ChefHat className="h-4 w-4" aria-hidden="true" /> Devis traiteur &amp; événements
+                </Link>
+                <Link to="/presentation" className="inline-flex items-center gap-2 rounded-full bg-[#173f32] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5">
+                  Voir la démo en 1 minute <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/aide" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-[#173f32] shadow-sm ring-1 ring-orange-100 transition hover:-translate-y-0.5">
+                  Besoin d’aide pour commander ?
+                </Link>
+              </div>
+
+              <p className="mt-3 max-w-2xl rounded-2xl bg-white/85 px-4 py-3 text-sm font-bold leading-relaxed text-[#4b5f55] ring-1 ring-orange-100">
+                La livraison dépend du traiteur et de votre adresse. Les frais et le créneau sont confirmés avant la commande.
+              </p>
+
+              {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
+              <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
+
               <div className="mt-7 grid gap-3 text-sm font-bold text-[#294d41] sm:grid-cols-3">
                 <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-sm backdrop-blur">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[#09614f] text-white"><Leaf className="h-5 w-5" /></span>
@@ -384,6 +369,21 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto max-w-[1840px] px-5 pb-12 sm:px-8 lg:px-16">
+              <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
+                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
+                  <div className="space-y-2 p-4 sm:p-5">
+                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
+                    <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
+                    <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Link to="/traiteur/langouste-house" className="inline-flex rounded-xl bg-[#173f32] px-4 py-2 text-sm font-bold text-white">Découvrir la fiche</Link>
+                      <Link to="/devis" className="inline-flex rounded-xl bg-[#cc460f] px-4 py-2 text-sm font-bold text-white">Demander un devis</Link>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
           <section className="pt-8">
             <div className="mb-4 flex items-end justify-between gap-4">
               <div>
