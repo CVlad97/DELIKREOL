@@ -214,7 +214,7 @@ function ActionRecommendations() {
  recs.push({
  priority:'P0',
  title:'🌐 Gagner en visibilité',
- desc:'Moins de 10 vues. Partager le lien sur WhatsApp, Facebook, Instagram. Activer Google Analytics (VITE_GA_ID dans .env).',
+ desc:'Moins de 10 vues enregistrées par DELIKREOL.',
  icon: Eye,
  color:'text-red-600 bg-red-50',
  });
@@ -352,7 +352,7 @@ export default function AdminAnalytics() {
  <p className="font-semibold mb-1">📊 Données locales (localStorage)</p>
  <p>
  Les analytics sont basés sur les données stockées dans le navigateur via localStorage.
- Pour des analytics professionnels, configure <code className="bg-muted px-1 rounded">VITE_GA_ID</code> (Google Analytics) dans le fichier <code className="bg-muted px-1 rounded">.env</code>.
+ Les statistiques affichées proviennent du suivi interne de DELIKREOL.
  Les données Google Analytics seront visibles dans ton compte Google Analytics sur <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">analytics.google.com</a>.
  </p>
  </div>

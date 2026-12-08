@@ -455,8 +455,9 @@ export function TraiteurDetailPage() {
                         </span>
                       </div>
                       <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-                        {item.description || 'Description à confirmer avec le prestataire.'}
+                        {item.description || 'Demandez au traiteur ce que le plat contient.'}
                       </p>
+                      <p className="mt-2 text-xs text-muted-foreground">Pour les ingrédients et allergènes, demandez la fiche du plat au traiteur avant de commander.</p>
                       {isChefMada ? (
                         <Link
                           to="/devis"

@@ -10,10 +10,10 @@ export const additionalPartnerProfiles: PartnerProfile[] = [
     type: 'Traiteur',
     availability: 'Du mardi au samedi de 9h00 à 15h00 et vendredi au samedi soir 19h00 à 1h00',
     story:
-      'Snack Savè Peyi\u2019A est le spot de Rivière-Pilote, près du Pont de Fer, tenu par Maria-Nelitta Pompuis. Transformation de fruits et légumes : salades de fruits, smoothies, granita, jus locaux, paninis, crêpes, et plats cuisinés. Côté grill : filet de poulet, côte de porc (12\u20ac), crevettes grillées, côte d\u2019agneau, entrecôte, bavette de b\u0153uf, cabri, saumon sauce blanche, dorade grillée. Accompagnements : frites, légumes pays, lentilles, riz, gratin, bananes frites, crudités. « Bon Manjé, Bon Service, An Peyi\u2019A ! »',
+      'Snack Savè Peyi\u2019A est le spot de Rivière-Pilote, près du Pont de Fer, tenu par Maria-Nelitta Pompuis. Transformation de fruits et légumes : salades de fruits, smoothies, granita, jus locaux, paninis, crêpes, et plats cuisinés. Côté grill : filet de poulet, côte de porc (12\u20ac), crevettes grillées, côte d\u2019agneau, entrecôte, bavette de b\u0153uf, saumon sauce blanche, dorade grillée. Accompagnements : frites, légumes pays, lentilles, riz, gratin, bananes frites, crudités. « Bon Manjé, Bon Service, An Peyi\u2019A ! »',
     promise: 'Grillades maison, fruits frais, produits locaux — livraison sur Rivière-Pilote et environs',
     eta: 'Préparation 20-30 min selon le plat',
-    specialty: 'Côte de porc (12\u20ac), entrecôte, cabri, saumon sauce blanche, dorade grillée, salades de fruits, smoothies, granita',
+    specialty: 'Côte de porc (12\u20ac), entrecôte, saumon sauce blanche, dorade grillée, salades de fruits, smoothies, granita',
     highlights: [
       'Transformation fruits et légumes',
       'Grillades & poissons',

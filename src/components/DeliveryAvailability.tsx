@@ -36,8 +36,8 @@ export function DeliveryAvailability({ commune }: Props) {
   if (status !== 'ready' || !available) return (
     <div role="status" className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>Aucun livreur confirmé pour cette commune. Le Click &amp; Collect reste disponible chez les traiteurs actifs.</span>
+      <span>Livraison non confirmée dans cette commune. Vérifiez les créneaux de retrait auprès du traiteur.</span>
     </div>
   );
-  return <div role="status" className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950"><CheckCircle2 className="h-5 w-5" aria-hidden="true" /><Truck className="h-5 w-5" aria-hidden="true" /> Un livreur est actuellement disponible dans cette commune. Livraison à confirmer lors de la commande.</div>;
+  return <div role="status" className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950"><CheckCircle2 className="h-5 w-5" aria-hidden="true" /><Truck className="h-5 w-5" aria-hidden="true" /> Un livreur est disponible dans cette commune. La livraison à votre adresse reste à confirmer.</div>;
 }

@@ -34,16 +34,6 @@ const DEMO_REVIEWS: Review[] = [
     verified: true,
   },
   {
-    id: 'demo-3',
-    traiteurSlug: 'cocos-food',
-    traiteurName: "Coco's Food",
-    authorName: 'Stephanie',
-    rating: 5,
-    comment: 'Poulet rôti comme à la maison ! La box grillé du marché est un régal.',
-    createdAt: '2026-06-18T09:15:00Z',
-    verified: true,
-  },
-  {
     id: 'demo-4',
     traiteurSlug: 'an-tje-coco',
     traiteurName: 'An Tjè Coco',
