@@ -218,6 +218,7 @@ export function AppRouter() {
                   <Route index element={<HomePage />} />
                   <Route path="mise-a-jour" element={<UpdatePage />} />
                   <Route path="mise-a-jour.html" element={<UpdatePage />} />
+                  <Route path="actualiser-app.html" element={<UpdatePage />} />
                   <Route path="accueil-premium" element={<PremiumHomePage />} />
                   <Route path="catalogue" element={<CataloguePage />} />
                   <Route path="produit/:slug" element={<ProductDetailPage />} />
