@@ -249,9 +249,9 @@ export function TraiteurDetailPage() {
                 alt={`${traiteur.name} — visuel principal`}
                 kind={useContainedHero ? 'packaging' : 'ambient'}
                 fit={useContainedHero ? 'contain' : 'cover'}
-                aspectRatio="16 / 8"
+                aspectRatio={isLangousteHouse ? "21 / 7" : "16 / 8"}
                 priority
-                containerClassName="w-full min-h-[360px] sm:min-h-[430px]"
+                containerClassName={isLangousteHouse ? "w-full min-h-[150px] sm:min-h-[210px]" : "w-full min-h-[360px] sm:min-h-[430px]"}
                 imgClassName="product-photo-natural"
               />
             ) : (
