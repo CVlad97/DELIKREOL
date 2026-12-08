@@ -193,7 +193,7 @@ export default function HomePage() {
             Préouverture · Le traiteur confirme votre demande avant de préparer.
           </span>
         </div>
-        <div className="relative min-h-[620px] border-b border-orange-100/70">
+        <div className="relative min-h-[480px] border-b border-orange-100/70">
           <img
             src={publicAsset('branding/hero-tropical.png')}
             alt=""
@@ -204,7 +204,7 @@ export default function HomePage() {
           <div className="absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(255,250,245,0.99)_0%,rgba(255,248,237,0.94)_44%,rgba(255,248,237,0.54)_68%,rgba(23,63,50,0.14)_100%)]" />
           <div className="absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#fff8ed] to-transparent" />
 
-          <div className="relative z-20 mx-auto grid max-w-[1840px] gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-16">
+          <div className="relative z-20 mx-auto grid max-w-[1840px] gap-5 px-5 py-6 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-16">
             <div className="flex max-w-3xl flex-col justify-center">
               <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-orange-200/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-[#b74406] shadow-sm backdrop-blur">
                 <span className="text-lg">✦</span>
@@ -251,7 +251,7 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-white px-6 py-4 text-base font-black text-[#173f32] ring-1 ring-orange-100 transition hover:-translate-y-0.5 hover:ring-[#cc460f]/40"
                 >
                   <Navigation className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
-                  Me géolocaliser
+                  Géolocalisez-moi
                 </button>
               </div>
 

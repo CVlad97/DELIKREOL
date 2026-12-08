@@ -175,9 +175,9 @@ export function Header() {
 
   const brandLogo = (
     <img
-      src={`${import.meta.env.BASE_URL || '/'}branding/logo-mark.svg`}
-      alt=""
-      className="brand-logo-frame h-12 w-12 shrink-0 rounded-2xl object-contain p-1.5 ring-2 ring-white/90 sm:h-14 sm:w-14"
+      src={`${import.meta.env.BASE_URL || '/'}branding/logo-officiel.webp`}
+      alt="DELIKREOL Martinique"
+      className="h-[68px] w-[100px] shrink-0 object-contain sm:h-[76px] sm:w-[120px]"
     />
   );
 
@@ -205,17 +205,6 @@ export function Header() {
             aria-label={`Accueil ${brandMarket.subtitle}`}
           >
             {brandLogo}
-            <span className="leading-none">
-              <span className="block text-[9px] font-black uppercase tracking-[0.22em] text-primary">
-                {brandMarket.badge}
-              </span>
-              <span className="block whitespace-nowrap text-lg font-black tracking-[-0.05em] text-foreground">
-                DELI<span className="text-primary">KREOL</span>
-              </span>
-              <span className="mt-0.5 flex items-center justify-center gap-1 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                <MapPin className="h-2.5 w-2.5" /> {brandMarket.region}
-              </span>
-            </span>
           </Link>
 
           <div className="col-start-3 flex items-center justify-end gap-1">
@@ -271,17 +260,6 @@ export function Header() {
             aria-label={`Accueil ${brandMarket.subtitle}`}
           >
             {brandLogo}
-            <span className="leading-none">
-              <span className="block text-[10px] font-black uppercase tracking-[0.28em] text-primary">
-                {brandMarket.badge}
-              </span>
-              <span className="block whitespace-nowrap text-2xl font-black tracking-[-0.055em] text-foreground">
-                DELI<span className="text-primary">KREOL</span>
-              </span>
-              <span className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                <MapPin className="h-3 w-3" /> {brandMarket.subtitle}
-              </span>
-            </span>
           </Link>
 
           <div className="flex min-w-0 items-center justify-self-end gap-2">
