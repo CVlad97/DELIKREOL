@@ -23,3 +23,8 @@ describe('Savè Peyi’A portrait from supplied photo', () => {
     expect(partner?.galleryImages?.length).toBeGreaterThan(0);
   });
 });
+
+ it('resolves legacy Save Peyi links to the canonical partner', () => {
+   expect(getTraiteurSpaceBySlug('save-peyia')).toBe(getTraiteurSpaceBySlug('snack-save-peyia'));
+   expect(getTraiteurSpaceBySlug('save-peyia')).toBeDefined();
+ });

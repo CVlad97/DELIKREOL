@@ -324,7 +324,8 @@ export const traiteurSpaces: TraiteurSpace[] = buildTraiteurSpaces();
 export const featuredTraiteurSpaces = traiteurSpaces.filter(t => t.status === 'public confirmé');
 
 export function getTraiteurSpaceBySlug(slug: string) {
-  const identity = normalizeSpaceSlug(slug).replace(/-/g, '');
+  const normalized = normalizeSpaceSlug(slug).replace(/-/g, '');
+  const identity = normalized === 'savepeyia' ? 'snacksavepeyia' : normalized;
   return traiteurSpaces.find((space) => normalizeSpaceSlug(space.slug).replace(/-/g, '') === identity);
 }
 
