@@ -1,3 +1,4 @@
+import { studioPhotoUrl } from './studioPhotoService';
 import type { ImageKind } from '../components/SmartImage';
 
 export type ThumbnailSource = 'product' | 'partner' | 'placeholder';
@@ -146,7 +147,7 @@ export function inferProductImageKind(input: Pick<ThumbnailInput, 'name' | 'vend
 export function resolveProductThumbnail(input: ThumbnailInput): ResolvedThumbnail {
   const placeholder = getThumbnailPlaceholder();
   const cleanSrc = input.src?.trim();
-  const productImage = cleanSrc && !isPlaceholderImage(cleanSrc) ? cleanSrc : null;
+  const productImage = cleanSrc && !isPlaceholderImage(cleanSrc) ? studioPhotoUrl(cleanSrc) : null;
   const source: ThumbnailSource = productImage ? 'product' : 'placeholder';
 
   const src = productImage || placeholder;

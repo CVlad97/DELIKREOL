@@ -29,15 +29,7 @@ import { getVendorBySlug } from '../../services/vendorsService';
 import { socialLabel, type SocialLinkSet } from '../../utils/socialLinks';
 import type { Product } from '../../types';
 
-const PARTNER_SIGNATURE_STYLES: Record<string, string> = {
-  'les-delices-de-ninice': 'border-[#d48f32] bg-[#5d154b]',
-  'saveurs-dafrique': 'border-[#c88c43] bg-[#482719]',
-  'cocos-food': 'border-[#b37c43] bg-[#301e15]',
-  'sweet-family-traiteur-orianne': 'border-[#c77992] bg-[#571e3e]',
-  'snack-save-peyia': 'border-[#a3a35b] bg-[#244a35]',
-  'goute-mwen': 'border-[#e6b35f] bg-[#5d2e70]',
-  'chef-a-mada': 'border-[#dc9b48] bg-[#5f251e]',
-};
+
 
 const WHATSAPP_NUMBER = '596696653589';
 const MADA_BADGE_TRAITEURS = new Set([
@@ -194,7 +186,6 @@ export function TraiteurDetailPage() {
   const showMadaBadge = MADA_BADGE_TRAITEURS.has(traiteur.name);
   const isLangousteHouse = traiteur.slug === 'langouste-house';
   const identityLogoFile = PARTNER_IDENTITY_FILES[traiteur.slug] || null;
-  const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
   const isGouteMwen = traiteur.slug === 'goute-mwen';
   const useContainedHero = isGouteMwen || isChefMada || isNinice || isLangousteHouse;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
@@ -314,20 +305,20 @@ export function TraiteurDetailPage() {
           </section>
 
           { (
-            <section className={`mt-6 flex flex-col gap-4 rounded-2xl border p-5 text-white shadow-lg sm:flex-row sm:items-center sm:p-6 ${identityStyle}`} aria-label={`Univers de ${traiteur.name}`}>
+            <section className={`mt-6 flex flex-col gap-4 rounded-2xl border border-[#e7d4be] bg-[#fff9f1] p-4 text-[#254437] shadow-sm sm:flex-row sm:items-center sm:p-6`} aria-label={`Univers de ${traiteur.name}`}>
               {identityLogoFile ? (
                 <div className="flex h-28 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-3 shadow-lg">
                   <img src={`${import.meta.env.BASE_URL}${identityLogoFile}`} alt={`Identité visuelle de ${traiteur.name}`} loading="lazy" className="h-full w-full object-contain" />
                 </div>
               ) : null}
-              {traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
+              {traiteur.portraitImage && !identityLogoFile && traiteur.slug !== 'goute-mwen' ? (
                 <img src={traiteur.portraitImage} alt={`Photo de présentation de ${traiteur.name}`} loading="lazy" className="h-28 w-36 shrink-0 rounded-xl bg-white/10 object-cover" />
               ) : null}
               {isLangousteHouse && <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/terrasse.jpg`} alt="Terrasse de Langouste House" loading="lazy" className="h-28 w-36 shrink-0 rounded-xl object-cover" />}
               <div>
                 <h2 className="text-xl font-black sm:text-2xl">L’univers de {traiteur.name}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
-                <p className="mt-2 text-xs text-white/75">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-[#3d574a]">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
+                <p className="mt-2 text-xs text-[#64796b]">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
               </div>
             </section>
           )}
@@ -389,7 +380,7 @@ export function TraiteurDetailPage() {
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${devisMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 font-black text-success-foreground"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 font-bold text-success-foreground"
               >
                 <MessageCircle className="h-5 w-5" /> Vérifier les disponibilités
               </a>
@@ -430,7 +421,7 @@ export function TraiteurDetailPage() {
                 {menuItems.map((item) => (
                   <article
                     key={`${traiteur.slug}-${item.name}`}
-                    className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                    className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#ecd9c5] bg-[#fffaf5] text-[#263b32] shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
                   >
                     {'isSignature' in item && item.isSignature && <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-amber-950 shadow"><Star className="h-3.5 w-3.5 fill-current" /> Produit signature</span>}
                     <ProductThumbnail
@@ -439,8 +430,8 @@ export function TraiteurDetailPage() {
                       productName={item.name}
                       vendorName={traiteur.name}
                       category={item.category}
-                      aspectRatio="1 / 1"
-                      containerClassName="w-full bg-white"
+                      aspectRatio="4 / 3"
+                      containerClassName="w-full bg-[#fffaf4]"
                       imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
                       showBadge
                     />
@@ -454,10 +445,10 @@ export function TraiteurDetailPage() {
                           {item.name.includes('prix / 100 g') && <span className="block text-center text-xs font-semibold">/ 100 g</span>}
                         </span>
                       </div>
-                      <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+                      <p className="mt-2 line-clamp-3 text-sm text-[#526b5c]">
                         {item.description || 'Demandez au traiteur ce que le plat contient.'}
                       </p>
-                      <p className="mt-2 text-xs text-muted-foreground">Pour les ingrédients et allergènes, demandez la fiche du plat au traiteur avant de commander.</p>
+                      <p className="mt-2 text-xs text-[#64796b]">Pour les ingrédients et allergènes, demandez la fiche du plat au traiteur avant de commander.</p>
                       {isChefMada ? (
                         <Link
                           to="/devis"
@@ -499,10 +490,10 @@ export function TraiteurDetailPage() {
           </section>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 backdrop-blur sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-2 py-1.5 backdrop-blur sm:hidden">
           <div className="mx-auto flex max-w-md gap-2">
             {!isChefMada && !isLangousteHouse && (
-              <Link to="/panier" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-black text-primary-foreground">
+              <Link to="/panier" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-bold text-primary-foreground">
                 <ShoppingCart className="h-4 w-4" /> Panier
               </Link>
             )}
@@ -510,7 +501,7 @@ export function TraiteurDetailPage() {
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${devisMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 font-black text-success-foreground"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 font-bold text-success-foreground"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>
