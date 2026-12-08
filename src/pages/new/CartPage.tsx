@@ -849,7 +849,9 @@ export default function CartPage() {
  </span>
  </div>
  <p className="text-xs text-muted-foreground">
- Total final confirmé après vérification par WhatsApp.
+ {paymentProvider === 'sumup'
+ ? 'Le montant à régler sera affiché sur la page sécurisée SumUp avant le paiement.'
+ : 'Total final confirmé après vérification par WhatsApp.'}
  </p>
  </div>
  </div>
