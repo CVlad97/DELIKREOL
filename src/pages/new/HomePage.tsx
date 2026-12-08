@@ -190,13 +190,13 @@ export default function HomePage() {
         <div className="border-b border-white/60 bg-[#173f32] px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm">
           <span className="inline-flex items-center gap-2">
             <Clock3 className="h-4 w-4" aria-hidden="true" />
-            Préouverture DELIKREOL · Découvrez les traiteurs et composez vos menus pendant les derniers tests partenaires.
+            Préouverture · Le traiteur confirme votre demande avant de préparer.
           </span>
         </div>
         <div className="relative min-h-[620px] border-b border-orange-100/70">
           <img
             src={publicAsset('branding/hero-tropical.png')}
-            alt="Livraison DeliKreol — plat créole local en Martinique"
+            alt=""
             className="absolute inset-0 z-0 h-full w-full object-cover object-center"
             loading="eager"
             fetchPriority="high"
@@ -208,14 +208,14 @@ export default function HomePage() {
             <div className="flex max-w-3xl flex-col justify-center">
               <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-orange-200/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-[#b74406] shadow-sm backdrop-blur">
                 <span className="text-lg">✦</span>
-                Livraison & retrait en Martinique
+                Retrait chez le traiteur · Livraison selon la commune
               </p>
 
               <h1 className="max-w-4xl text-5xl font-black leading-[0.92] tracking-[-0.045em] text-[#075846] sm:text-7xl lg:text-[5.7rem]">
                 Commandez <span className="text-[#d54510]">créole local</span> en Martinique
               </h1>
               <p className="mt-5 max-w-2xl text-xl font-semibold text-[#4b5f55] sm:text-2xl">
-                Le meilleur des cuisines créoles et caribéennes, préparé ici par des talents d’ici.
+                Trouvez un plat qui vous plaît, composez votre menu et choisissez comment le récupérer.
               </p>
 
               <div className="mt-8 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
@@ -304,7 +304,7 @@ export default function HomePage() {
               </section>
 
               <p className="mt-3 max-w-2xl rounded-2xl bg-white/85 px-4 py-3 text-sm font-bold leading-relaxed text-[#4b5f55] ring-1 ring-orange-100">
-                Pendant la préouverture, chaque demande est confirmée par le traiteur avant préparation. Paiement, livraison et disponibilité restent validés sur le parcours de commande.
+                La livraison dépend du traiteur et de votre adresse. Les frais et le créneau sont confirmés avant la commande.
               </p>
 
               {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
@@ -357,15 +357,15 @@ export default function HomePage() {
               <div className="mt-7 grid gap-3 text-sm font-bold text-[#294d41] sm:grid-cols-3">
                 <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-sm backdrop-blur">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[#09614f] text-white"><Leaf className="h-5 w-5" /></span>
-                  Des traiteurs locaux de confiance
+                  Des traiteurs de Martinique
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-sm backdrop-blur">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[#09614f] text-white"><Truck className="h-5 w-5" /></span>
-                  Livraison ou retrait près de chez vous
+                  Retrait chez le traiteur
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-sm backdrop-blur">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[#09614f] text-white"><Heart className="h-5 w-5" /></span>
-                  Une cuisine authentique 100% Martinique
+                  Des menus créoles à composer
                 </div>
               </div>
             </div>

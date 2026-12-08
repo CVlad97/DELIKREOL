@@ -3,17 +3,13 @@ import { Link } from 'react-router-dom';
 import {
   Truck,
   MapPin,
-  Clock,
   MessageCircle,
   ShoppingCart,
-  AlertCircle,
-  CheckCircle,
   ArrowRight,
   Store,
 } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { BackBar } from '../../components/BackBar';
-import { martiniqueCommunes } from '../../data/martiniqueCommunes';
 
 const WHATSAPP_NUMBER = '596696653589';
 
@@ -38,16 +34,7 @@ const DELIVERY_MODES = [
     badge: 'Selon disponibilité',
     badgeColor: 'bg-green-100 text-green-700',
   },
-  {
-    icon: MapPin,
-    title: 'Livraison éloignée',
-    description:
-      'Livraison sur toute la Martinique, possible à partir de 40€ de commande, selon validation du prestataire et disponibilité DeliKreol.',
-    color: 'bg-primary/[0.08] border-primary/30',
-    iconColor: 'bg-primary/[0.08]0',
-    badge: 'À partir de 40€',
-    badgeColor: 'bg-primary/[0.15] text-primary',
-  },
+
 ];
 
 export default function LivraisonPage() {
@@ -77,27 +64,9 @@ export default function LivraisonPage() {
         </p>
       </div>
 
-      {/* Important notices */}
-      <div className="space-y-3 mb-8">
-        <div className="p-4 bg-secondary/10 border border-secondary/30 rounded-xl flex gap-3">
-          <AlertCircle size={18} className="text-secondary flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-secondary leading-relaxed">
-            <strong>Livraison éloignée</strong> possible à partir de <strong>40€ de commande</strong>,
-            selon validation du prestataire et disponibilité DeliKreol.
-          </p>
-        </div>
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl flex gap-3">
-          <Clock size={18} className="text-blue-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-blue-900 leading-relaxed">
-            Pour une <strong>livraison midi</strong>, la commande doit idéalement être passée
-            <strong> avant 10h</strong>, selon disponibilité du prestataire.
-          </p>
-        </div>
-      </div>
 
-      {/* 3 modes */}
       <div className="space-y-4 mb-10">
-        <h2 className="text-lg font-black text-foreground">Les 3 modes de récupération</h2>
+        <h2 className="text-lg font-black text-foreground">Retrait et livraison</h2>
         <div className="grid gap-4">
           {DELIVERY_MODES.map((mode) => {
             const Icon = mode.icon;
@@ -168,23 +137,11 @@ export default function LivraisonPage() {
       <div className="mb-10">
         <h2 className="text-lg font-black text-foreground mb-4">
           <MapPin size={18} className="inline mr-2 text-primary" />
-          Zones desservies
+          Vérifier votre zone de livraison
         </h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          DeliKreol couvre les 34 communes de la Martinique. La disponibilité de la livraison
-          dépend du prestataire et du montant de votre commande.
+        <p className="text-sm text-muted-foreground">
+          La livraison est proposée dans certaines zones. Indiquez votre commune et votre adresse pour vérifier les possibilités avec le traiteur.
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-          {martiniqueCommunes.map((c) => (
-            <div
-              key={c.name}
-              className="flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-lg text-xs font-medium text-foreground"
-            >
-              <CheckCircle size={12} className="text-green-500 flex-shrink-0" />
-              {c.name}
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* Not sure? WhatsApp */}
