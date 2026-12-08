@@ -368,7 +368,9 @@ function mergePilotFallback(vendors: PublicCatalogVendor[], products: PublicCata
     if (!alreadyPresent) mergedProducts.push(buildPilotProduct(seed, vendor, index));
   });
 
-  return { vendors: mergedVendors, products: mergedProducts };
+  const visible = mergedVendors.filter(v => !['ninice', 'saveur-afrique'].includes(catalogKey(v.business_name)));
+  const ids = new Set(visible.map(v => v.id));
+  return { vendors: visible, products: mergedProducts.filter(p => ids.has(p.vendor_id)) };
 }
 
 export async function loadPublicCatalog() {

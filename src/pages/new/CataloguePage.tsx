@@ -367,7 +367,7 @@ export default function CataloguePage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('catalog.search_placeholder')}
-                className="w-full rounded-2xl border-0 bg-white py-4 pl-12 pr-12 text-foreground shadow-lg outline-none focus:ring-4 focus:ring-white/35"
+                className="w-full rounded-2xl border-0 bg-card text-card-foreground py-4 pl-12 pr-12 text-foreground shadow-lg outline-none focus:ring-4 focus:ring-white/35"
               />
               {query && (
                 <button type="button" onClick={() => setQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted" aria-label="Effacer la recherche">
@@ -386,10 +386,10 @@ export default function CataloguePage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => setShowFilters((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-bold shadow-sm hover:border-primary/40" aria-expanded={showFilters}>
+              <button type="button" onClick={() => setShowFilters((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card text-card-foreground px-4 py-2.5 text-sm font-bold shadow-sm hover:border-primary/40" aria-expanded={showFilters}>
                 <SlidersHorizontal className="h-4 w-4" /> {t('catalog.filters')}
               </button>
-              <button type="button" onClick={() => setShowMap((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-bold shadow-sm hover:border-primary/40" aria-pressed={showMap}>
+              <button type="button" onClick={() => setShowMap((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card text-card-foreground px-4 py-2.5 text-sm font-bold shadow-sm hover:border-primary/40" aria-pressed={showMap}>
                 <MapIcon className="h-4 w-4" /> {showMap ? t('catalog.sort_distance') : t('catalog.filter_commune')}
               </button>
               <button type="button" onClick={requestLocation} disabled={locating} className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-accent-foreground disabled:opacity-60">
@@ -400,36 +400,36 @@ export default function CataloguePage() {
 
           <div className="mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
             {CATEGORIES.map((item) => (
-              <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category === item.id ? 'bg-primary text-primary-foreground' : 'border border-border bg-white hover:border-primary/40'}`}>
+              <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category === item.id ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-card-foreground hover:border-primary/40'}`}>
                 {item.label}
               </button>
             ))}
           </div>
 
           {showFilters && (
-            <div className="mb-8 grid gap-4 rounded-3xl border border-border bg-white p-5 shadow-sm md:grid-cols-2 xl:grid-cols-5">
+            <div className="mb-8 grid gap-4 rounded-3xl border border-border bg-card text-card-foreground p-5 shadow-sm md:grid-cols-2 xl:grid-cols-5">
               <label className="space-y-2 text-sm font-bold">Commune
-                <select value={commune} onChange={(event) => setCommune(event.target.value)} className="w-full rounded-xl border border-border bg-white px-3 py-2.5 font-medium">
+                <select value={commune} onChange={(event) => setCommune(event.target.value)} className="w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 font-medium">
                   <option value="">Toute la Martinique</option>
                   {martiniqueCommunes.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
 
               <label className="space-y-2 text-sm font-bold">Budget
-                <select value={budgetIndex} onChange={(event) => setBudgetIndex(Number(event.target.value))} className="w-full rounded-xl border border-border bg-white px-3 py-2.5 font-medium">
+                <select value={budgetIndex} onChange={(event) => setBudgetIndex(Number(event.target.value))} className="w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 font-medium">
                   {BUDGETS.map((item, index) => <option key={item.label} value={index}>{item.label}</option>)}
                 </select>
               </label>
 
               <label className="space-y-2 text-sm font-bold">Besoin alimentaire
-                <select value={healthTag} onChange={(event) => setHealthTag(event.target.value as HealthTag | '')} className="w-full rounded-xl border border-border bg-white px-3 py-2.5 font-medium">
+                <select value={healthTag} onChange={(event) => setHealthTag(event.target.value as HealthTag | '')} className="w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 font-medium">
                   <option value="">Tous</option>
                   {HEALTH_TAGS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </label>
 
               <label className="space-y-2 text-sm font-bold">Livraison spéciale
-                <select value={deliveryOption} onChange={(event) => setDeliveryOption(event.target.value as DeliveryOption | '')} className="w-full rounded-xl border border-border bg-white px-3 py-2.5 font-medium">
+                <select value={deliveryOption} onChange={(event) => setDeliveryOption(event.target.value as DeliveryOption | '')} className="w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 font-medium">
                   <option value="">Toutes</option>
                   <option value="retraite">Seniors / retraite</option>
                   <option value="bateau">Bateau</option>
@@ -438,7 +438,7 @@ export default function CataloguePage() {
               </label>
 
               <label className="space-y-2 text-sm font-bold">Trier
-                <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} className="w-full rounded-xl border border-border bg-white px-3 py-2.5 font-medium">
+                <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} className="w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 font-medium">
                   <option value="default">Pertinence</option>
                   <option value="prix-croissant">Prix croissant</option>
                   <option value="prix-decroissant">Prix décroissant</option>
@@ -455,7 +455,7 @@ export default function CataloguePage() {
           )}
 
           {showMap ? (
-            <div className="mb-8 overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-sm">
+            <div className="mb-8 overflow-hidden rounded-3xl border border-border bg-card text-card-foreground p-3 shadow-sm">
               {mapPoints.length > 0 ? <InteractiveMap points={mapPoints} compact /> : <div className="flex min-h-64 items-center justify-center text-muted-foreground">Positions partenaires en cours de validation.</div>}
             </div>
           ) : filteredProducts.length > 0 ? (
@@ -470,14 +470,14 @@ export default function CataloguePage() {
                   : null;
 
                 return (
-                  <article key={product.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg" data-product-card={product.id}>
+                  <article key={product.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg" data-product-card={product.id}>
                     <ProductThumbnail
                       src={product.image}
                       partnerImage={vendorData?.partnerImage || null}
                       productName={product.name}
                       vendorName={product.vendor}
                       category={product.category}
-                      aspectRatio="3 / 2"
+                      aspectRatio="4 / 3"
                       containerClassName="w-full cursor-zoom-in bg-muted"
                       imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
                       showBadge
@@ -493,9 +493,9 @@ export default function CataloguePage() {
                       <Eye className="h-3.5 w-3.5" /> Voir
                     </button>
 
-                    <div className="flex flex-1 flex-col p-4">
+                    <div className="flex flex-1 flex-col p-3 sm:p-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">{product.category}</p>
-                      <h3 className="mt-1 line-clamp-2 min-h-[3rem] text-lg font-black leading-snug">{product.name}</h3>
+                      <h3 className="mt-1 line-clamp-2 text-lg font-black leading-snug">{product.name}</h3>
                       <p className="mt-1 text-sm font-semibold text-muted-foreground">{product.vendor}</p>
                       {product.zone && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {product.zone}</p>}
                       {distanceKm != null && <p className="mt-1 flex items-center gap-1 text-xs font-bold text-primary"><LocateFixed className="h-3.5 w-3.5" /> À environ {distanceKm.toFixed(1).replace('.', ',')} km de vous</p>}
@@ -511,7 +511,7 @@ export default function CataloguePage() {
 
                       {product.description && <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{product.description}</p>}
 
-                      <div className="mt-auto pt-5">
+                      <div className="mt-auto pt-3">
                         <div className="flex items-end justify-between gap-3">
                           <div>
                             <p className="text-2xl font-black">{product.price.toFixed(2).replace('.', ',')} €</p>
@@ -537,7 +537,7 @@ export default function CataloguePage() {
               })}
             </div>
           ) : (
-            <div className="rounded-3xl border border-dashed border-border bg-white py-20 text-center">
+            <div className="rounded-3xl border border-dashed border-border bg-card text-card-foreground py-20 text-center">
               <ChefHat className="mx-auto h-12 w-12 text-muted-foreground/40" />
               <h3 className="mt-4 text-xl font-black">Aucun résultat</h3>
               <p className="mt-2 text-muted-foreground">Élargissez votre recherche ou retirez un filtre.</p>

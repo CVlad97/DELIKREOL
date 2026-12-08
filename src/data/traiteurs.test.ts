@@ -28,3 +28,8 @@ describe('Savè Peyi’A portrait from supplied photo', () => {
    expect(getTraiteurSpaceBySlug('save-peyia')).toBe(getTraiteurSpaceBySlug('snack-save-peyia'));
    expect(getTraiteurSpaceBySlug('save-peyia')).toBeDefined();
  });
+
+it('hides suspended partners from public routes', () => {
+ expect(getTraiteurSpaceBySlug('les-delices-de-ninice')).toBeUndefined();
+ expect(getTraiteurSpaceBySlug('saveurs-d-afrique')).toBeUndefined();
+});
