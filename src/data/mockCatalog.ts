@@ -119,7 +119,7 @@ export const mockProducts: LocalProduct[] = [
     available: true,
     featured: false,
     ingredients: 'Fruits frais de saison.',
-    allergens: 'Information non confirmée par le traiteur.',
+    allergens: 'À confirmer par le traiteur.',
     healthTags: ['fait-maison'],
   },
   {
