@@ -17,6 +17,7 @@ interface ProductThumbnailProps {
   containerClassName?: string;
   imgClassName?: string;
   showBadge?: boolean;
+  showFullPhoto?: boolean;
   onClick?: () => void;
 }
 
@@ -32,6 +33,7 @@ export function ProductThumbnail({
   containerClassName = '',
   imgClassName = '',
   showBadge = true,
+  showFullPhoto = false,
   onClick,
 }: ProductThumbnailProps) {
   const resolved = resolveProductThumbnail({
@@ -86,7 +88,7 @@ export function ProductThumbnail({
     ? 'cover'
     : runtimeSource === 'placeholder'
       ? 'contain'
-      : resolved.fit;
+      : showFullPhoto ? 'contain' : resolved.fit;
 
   return (
     <div

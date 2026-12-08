@@ -195,6 +195,7 @@ export function ProductDetailPage() {
               category={product.category}
               aspectRatio="1 / 1"
               priority
+              showFullPhoto
               containerClassName="w-full"
               imgClassName="product-photo-natural"
               showBadge
