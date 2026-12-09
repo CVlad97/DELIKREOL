@@ -127,7 +127,7 @@ export function checkPendingOrders(): AutomationResult {
 }
 
 /**
- * Envoie une confirmation de commande au client.
+ * Prépare localement une confirmation, sans prétendre l’avoir expédiée.
  * Mode démo : utilise le service de notification simulé.
  *
  * @param orderId - Identifiant de la commande
@@ -140,7 +140,7 @@ export function sendOrderConfirmation(orderId: string): AutomationResult {
 
   return {
     success: notification.success,
-    message: `Confirmation envoyée pour la commande ${orderId}`,
+    message: notification.message,
     details: {
       orderId,
       waLink: notification.waLink,
@@ -150,7 +150,7 @@ export function sendOrderConfirmation(orderId: string): AutomationResult {
 }
 
 /**
- * Envoie un rappel de livraison au client.
+ * Prépare localement un rappel de livraison, sans prétendre l’avoir expédié.
  * Mode démo : utilise le service de notification simulé.
  *
  * @param orderId - Identifiant de la commande
@@ -163,7 +163,7 @@ export function sendDeliveryReminder(orderId: string): AutomationResult {
 
   return {
     success: notification.success,
-    message: `Rappel de livraison envoyé pour la commande ${orderId}`,
+    message: notification.message,
     details: {
       orderId,
       waLink: notification.waLink,

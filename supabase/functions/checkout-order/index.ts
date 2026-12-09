@@ -478,11 +478,7 @@ Deno.serve(async (req: Request) => {
         console.error("[checkout-order] partner notification queue failed", notificationError.message);
       } else {
         partnerNotificationQueued = true;
-        const { error: notifiedAtError } = await admin
-          .from("orders")
-          .update({ partner_notified_at: new Date().toISOString(), partner_phone: partnerPhone })
-          .eq("id", order.id);
-        if (notifiedAtError) console.error("[checkout-order] partner_notified_at update failed", notifiedAtError.message);
+        // Queue acceptance is not evidence of provider dispatch.
       }
     }
 

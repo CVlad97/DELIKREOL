@@ -1,8 +1,8 @@
 /**
  * Service de notifications — DELIKREOL
  *
- * Simule un système de notifications utilisateur (WhatsApp simulé via wa.me).
- * Toutes les fonctions sont démo/fallback, aucun appel API externe.
+ * Stocke des brouillons locaux et propose une ouverture WhatsApp manuelle.
+ * Ce module ne fournit aucune preuve de transmission. Les envois réels passent par les workers Supabase.
  *
  * @module notificationService
  */
@@ -49,8 +49,7 @@ export interface NotificationResult {
 // Constantes internes
 // ──────────────────────────────────────────────
 
-/** Numéro de support utilisé pour les notifications simulées */
-const NOTIFICATION_PHONE = '596696653589';
+
 
 /** Stockage interne des notifications (démo) */
 let _notifications: Notification[] = [];
@@ -78,17 +77,16 @@ function _generateId(): string {
 }
 
 /**
- * Crée un lien WhatsApp avec message pré-rempli
+ * Crée un lien de partage WhatsApp sans destinataire imposé
  * @param message - Texte à pré-remplir dans WhatsApp
  * @returns URL complète wa.me
  */
 function _makeWaLink(message: string): string {
-  const clean = NOTIFICATION_PHONE.replace(/\D/g, '');
-  return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
 /**
- * Ajoute une notification au stockage local et retourne le résultat
+ * Ajoute une notification locale non expédiée et retourne le résultat
  * @param type - Catégorie de notification
  * @param title - Titre de la notification
  * @param message - Corps du message
@@ -112,11 +110,11 @@ function _addNotification(
 
   const waLink = _makeWaLink(message);
 
-  // [notificationService] dispatché
+  // Aucune expédition externe: un brouillon local ne doit jamais être déclaré envoyé.
 
   return {
-    success: true,
-    message: `Notification envoyée : ${title}`,
+    success: false,
+    message: `Notification locale uniquement, aucun envoi effectué : ${title}`,
     waLink,
   };
 }
