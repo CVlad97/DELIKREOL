@@ -30,6 +30,6 @@ describe('Savè Peyi’A portrait from supplied photo', () => {
  });
 
 it('hides suspended partners from public routes', () => {
- expect(getTraiteurSpaceBySlug('les-delices-de-ninice')).toBeUndefined();
+ expect(getTraiteurSpaceBySlug('les-delices-de-ninice')).toBeDefined();
  expect(getTraiteurSpaceBySlug('saveurs-d-afrique')).toBeUndefined();
 });

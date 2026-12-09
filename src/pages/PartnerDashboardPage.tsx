@@ -254,6 +254,18 @@ export function PartnerDashboardPage() {
  </div>
  </section>
 
+ {role === 'vendor' && (
+ <section className="mt-6 rounded-3xl border border-success/20 bg-success/10 p-5">
+ <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+ <div>
+ <h2 className="text-xl font-black text-success">Devenir aussi point relais Click &amp; Collect</h2>
+ <p className="mt-2 text-sm leading-6 text-foreground">Proposez le retrait de commandes DELIKREOL dans votre établissement, y compris pour d’autres traiteurs après validation. Vous conservez votre compte traiteur, vos plats et votre catalogue. Horaires, capacité et conditions de conservation seront vérifiés avant activation.</p>
+ </div>
+ <a href="/devenir-point-relais" className="shrink-0 rounded-2xl bg-success px-5 py-3 text-center text-sm font-bold text-white">Proposer mon établissement</a>
+ </div>
+ </section>
+ )}
+
  <section className="mt-6 overflow-hidden rounded-3xl border border-primary/20 bg-white p-5 shadow-sm">
  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
  <div>

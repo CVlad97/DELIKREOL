@@ -51,7 +51,8 @@ describe('vendorsService', () => {
   it('returns the static catalogue when Supabase is not configured', async () => {
     const result = await getPublicVendors();
     expect(result.vendors.length).toBeGreaterThanOrEqual(5);
-    expect(result.vendors.every((vendor) => !['les-delices-de-ninice', 'saveurs-dafrique'].includes(vendor.slug))).toBe(true);
+    expect(result.vendors.some((vendor) => vendor.slug === 'les-delices-de-ninice')).toBe(true);
+    expect(result.vendors.some((vendor) => vendor.slug === 'saveurs-dafrique')).toBe(false);
     expect(result.vendors.some((vendor) => vendor.slug === 'goute-mwen')).toBe(true);
   });
 
@@ -173,7 +174,7 @@ describe('vendorsService', () => {
     const result = await getVendorBySlug('goute-mwen');
     expect(result.vendor).not.toBeNull();
     expect(result.vendor?.name).toContain('Gouté Mwen');
-    expect((await getVendorBySlug('les-delices-de-ninice')).vendor).toBeNull();
+    expect((await getVendorBySlug('les-delices-de-ninice')).vendor?.name).toContain('Ninice');
     expect((await getVendorBySlug('saveurs-dafrique')).vendor).toBeNull();
   });
 

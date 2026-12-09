@@ -365,10 +365,11 @@ function mergePilotFallback(vendors: PublicCatalogVendor[], products: PublicCata
     );
     const seedProductKey = normalizeName(seed.product_name);
     const alreadyPresent = matchingVendorProducts.some((product) => normalizeName(product.name) === seedProductKey);
-    if (!alreadyPresent) mergedProducts.push(buildPilotProduct(seed, vendor, index));
+    const realProductExists = products.some((product) => product.vendor_id === vendor.id || catalogKey(product.vendor_name) === key);
+    if (!alreadyPresent && !realProductExists) mergedProducts.push(buildPilotProduct(seed, vendor, index));
   });
 
-  const visible = mergedVendors.filter(v => !['ninice', 'saveur-afrique'].includes(catalogKey(v.business_name)));
+  const visible = mergedVendors.filter(v => catalogKey(v.business_name) !== 'saveur-afrique');
   const ids = new Set(visible.map(v => v.id));
   return { vendors: visible, products: mergedProducts.filter(p => ids.has(p.vendor_id)) };
 }
