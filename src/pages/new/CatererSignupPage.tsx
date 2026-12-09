@@ -136,6 +136,8 @@ export default function CatererSignupPage() {
   const [form, setForm] = useState<CatererFormData>(initialFormData);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   const [submissionData, setSubmissionData] = useState<CatererFormData | null>(null);
   const [submissionPhotos, setSubmissionPhotos] = useState<PhotoItem[]>([]);
   const [submissionLogoPreview, setSubmissionLogoPreview] = useState<string | null>(null);
@@ -324,51 +326,16 @@ export default function CatererSignupPage() {
       return;
     }
 
-    let storageUsed = false;
-    let photoUrls: string[] = [];
-    let photoDescriptions: string[] = [];
-    let logoUrl: string | null = null;
-
-    // Tentative d'upload des photos vers Supabase Storage
-    if (photos.length > 0 || form.logo) {
-      try {
-        const result = await uploadPhotosToStorage(photos, form.logo, form.nomActivite);
-        photoUrls = result.photoUrls;
-        photoDescriptions = result.photoDescriptions;
-        logoUrl = result.logoUrl;
-        storageUsed = photoUrls.length > 0 || logoUrl !== null;
-      } catch (err) {
-        console.warn('[CatererSignup] Storage upload failed, falling back to localStorage:', err);
-      }
-    }
-
-    const entry = {
-      ...form,
-      logo: form.logo ? { name: form.logo.name, size: form.logo.size, type: form.logo.type } : null,
-      photos: photos.map((p) => ({
-        id: p.id,
-        name: p.file.name,
-        size: p.file.size,
-        type: p.file.type,
-        description: p.description,
-      })),
-      photoUrls: storageUsed ? photoUrls : undefined,
-      logoUrl: storageUsed ? logoUrl : undefined,
-      id: `caterer_${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      status: 'nouveau',
-      source: 'inscription_traiteur_beta',
-    };
-
-    // Sauvegarde dans localStorage (toujours faite)
-    const existing = JSON.parse(
-      localStorage.getItem('delikreol_caterer_applications') || '[]'
-    );
-    existing.push(entry);
-    localStorage.setItem('delikreol_caterer_applications', JSON.stringify(existing));
-
-    // Tentative Supabase table partner_applications
+    if (submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
     try {
+      const { photoUrls, photoDescriptions, logoUrl } = await uploadPhotosToStorage(photos, form.logo, form.nomActivite);
+      if (!logoUrl || photoUrls.length !== photos.length) {
+        showError('Le logo ou des photos n’ont pas pu être transmis. Réessayez sans quitter la page.');
+        return;
+      }
+
       const { error } = await supabase
         .from('partner_applications')
         .insert({
@@ -394,11 +361,14 @@ export default function CatererSignupPage() {
           source: 'inscription_traiteur_beta',
         });
 
-      if (error) {
-        console.warn('[CatererSignup] Supabase insert failed, localStorage only:', error.message);
-      }
-    } catch (err) {
-      console.warn('[CatererSignup] Supabase unavailable, localStorage only:', err);
+      if (error) throw error;
+    } catch (error) {
+      console.warn('[CatererSignup] Submission failed:', error);
+      showError('Votre candidature n’a pas été reçue. Réessayez sans quitter la page.');
+      return;
+    } finally {
+      submitting.current = false;
+      setSaving(false);
     }
 
     // Stocker les données pour l'affichage de confirmation
@@ -408,17 +378,7 @@ export default function CatererSignupPage() {
 
     setSubmitted(true);
 
-    // Incrémenter le compteur de traiteurs
-    const currentCount = parseInt(localStorage.getItem('delikreol_caterer_count') || '0', 10);
-    localStorage.setItem('delikreol_caterer_count', String(currentCount + 1));
-
-    if (storageUsed) {
-      showSuccess('Photos sauvegardées ! Votre inscription traiteur bêta a bien été reçue !');
-    } else if (photos.length > 0 && !storageUsed) {
-      showSuccess('Photos enregistrées localement (en attente de configuration Storage). Votre inscription traiteur bêta a bien été reçue !');
-    } else {
-      showSuccess('Votre inscription traiteur bêta a bien été reçue !');
-    }
+    showSuccess('Votre candidature traiteur a bien été reçue.');
   };
 
   const openWhatsApp = () => {
@@ -985,10 +945,11 @@ export default function CatererSignupPage() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               type="submit"
+              disabled={saving}
               className="btn btnPrimary inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-bold rounded-2xl transition-all hover:scale-105 shadow-lg shadow-primary/20 text-base"
             >
               <Send size={18} />
-              Envoyer ma candidature
+              {saving ? "Envoi en cours…" : "Envoyer ma candidature"}
             </button>
             <Link
               to="/"
