@@ -15,22 +15,32 @@ import {
 
 interface PartnerApplication {
  id: string;
- name: string;
+ contact_name: string | null;
  business_name: string;
  email: string | null;
  phone: string;
  commune: string;
  activity_type: string;
- description: string | null;
- status:'new' |'contacted' |'validated';
+ details: { message?: string } | null;
+ status: string | null;
  created_at: string;
- read_at: string | null;
+}
+
+const NEW_STATUSES = ['new', 'pending', 'pending_review', 'a_verifier'];
+const VALIDATED_STATUSES = ['validated', 'accepted', 'integrated'];
+
+function statusGroup(status: string | null) {
+ if (status === null || NEW_STATUSES.includes(status)) return 'new';
+ if (VALIDATED_STATUSES.includes(status)) return 'validated';
+ if (status === 'rejected' || status === 'refused') return 'rejected';
+ return status;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
  new: { label:'Nouveau', class:'badge badge-warning' },
  contacted: { label:'Contacté', class:'badge badge-info' },
  validated: { label:'Validé', class:'badge badge-success' },
+ rejected: { label:'Refusé', class:'badge badge-warning' },
 };
 
 const WHATSAPP_BASE ='596696653589';
@@ -38,6 +48,8 @@ const WHATSAPP_BASE ='596696653589';
 export default function AdminPartnersApplications() {
  const [applications, setApplications] = useState<PartnerApplication[]>([]);
  const [loading, setLoading] = useState(true);
+ const [loadError, setLoadError] = useState(false);
+ const [updating, setUpdating] = useState(false);
  const [filter, setFilter] = useState<'all' |'new' |'contacted' |'validated'>('all');
  const { showToast } = useToast();
 
@@ -46,6 +58,8 @@ export default function AdminPartnersApplications() {
  }, []);
 
  const loadApplications = async () => {
+ setLoading(true);
+ setLoadError(false);
  try {
  const { data, error } = await supabase
  .from('partner_applications')
@@ -56,6 +70,7 @@ export default function AdminPartnersApplications() {
  setApplications(data || []);
  } catch (error) {
  console.error('Error loading partner applications:', error);
+ setLoadError(true);
  showToast('Erreur lors du chargement des candidatures','error');
  } finally {
  setLoading(false);
@@ -63,23 +78,18 @@ export default function AdminPartnersApplications() {
  };
 
  const updateStatus = async (id: string, status:'contacted' |'validated') => {
+ setUpdating(true);
  try {
- const updates: Record<string, unknown> = { status };
-
- // Marquer automatiquement comme lu au premier contact
- const app = applications.find((a) => a.id === id);
- if (!app?.read_at) {
- updates.read_at = new Date().toISOString();
- }
-
- const { error } = await supabase
+ const { data, error } = await supabase
  .from('partner_applications')
- .update(updates)
- .eq('id', id);
+ .update({ status })
+ .eq('id', id)
+ .select('id,status')
+ .maybeSingle();
 
- if (error) throw error;
+ if (error || !data) throw error ?? new Error('Aucune candidature modifiée');
 
- await loadApplications();
+ setApplications((current) => current.map((app) => app.id === data.id ? { ...app, status: data.status } : app));
  showToast(
  status ==='contacted'
  ?'Candidature marquée comme contactée'
@@ -87,23 +97,9 @@ export default function AdminPartnersApplications() {
  );
  } catch (error) {
  console.error('Error updating application:', error);
- showToast('Erreur lors de la mise à jour','error');
- }
- };
-
- const markAsRead = async (id: string) => {
- try {
- const { error } = await supabase
- .from('partner_applications')
- .update({ read_at: new Date().toISOString() })
- .eq('id', id);
-
- if (error) throw error;
- await loadApplications();
- showToast('Candidature marquée comme lue','success');
- } catch (error) {
- console.error('Error marking application as read:', error);
- showToast('Erreur lors de la mise à jour','error');
+ showToast('Statut non enregistré. Réessayez ou vérifiez vos droits administrateur.','error');
+ } finally {
+ setUpdating(false);
  }
  };
 
@@ -111,7 +107,7 @@ export default function AdminPartnersApplications() {
  const cleaned = String(phone ?? '').replace(/[^0-9]/g,'');
  const number = cleaned.startsWith('596') ? cleaned : `596${cleaned.replace(/^0+/,'')}`;
  const app = applications.find((item) => item.phone === phone);
- const name = app?.business_name || app?.name ||'partenaire';
+ const name = app?.business_name || app?.contact_name ||'partenaire';
  const message = `Bonjour ${name}, votre dossier partenaire DELIKREOL est enregistré. Pour finaliser votre activation, merci de confirmer vos coordonnées, votre catalogue, vos disponibilités, vos modes retrait/livraison et votre moyen d’encaissement. Ne transmettez aucun mot de passe ni code par WhatsApp. Connexion : https://delikreol.com/connexion/?next=/catalogue-partenaire`;
  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
  };
@@ -122,14 +118,14 @@ export default function AdminPartnersApplications() {
 
  const filteredApplications = applications.filter((app) => {
  if (filter ==='all') return true;
- return app.status === filter;
+ return statusGroup(app.status) === filter;
  });
 
  const stats = {
  total: applications.length,
- new: applications.filter((a) => a.status ==='new').length,
+ new: applications.filter((a) => statusGroup(a.status) ==='new').length,
  contacted: applications.filter((a) => a.status ==='contacted').length,
- validated: applications.filter((a) => a.status ==='validated').length,
+ validated: applications.filter((a) => statusGroup(a.status) ==='validated').length,
  };
 
  if (loading) {
@@ -156,6 +152,13 @@ export default function AdminPartnersApplications() {
  </a>
  </p>
  </div>
+
+ {loadError && (
+ <div role="alert" className="mb-6 text-destructive">
+ Impossible de charger les candidatures.
+ <button type="button" className="ml-3 underline" onClick={() => void loadApplications()}>Réessayer</button>
+ </div>
+ )}
 
  {/* Stats cards */}
  <div className="grid grid-cols-2 gap-4 mb-8 lg:grid-cols-4">
@@ -200,18 +203,19 @@ export default function AdminPartnersApplications() {
 
  {/* Applications list */}
  <div className="divide-y divide-gray-200">
- {filteredApplications.length === 0 ? (
+ {loadError ? null : filteredApplications.length === 0 ? (
  <div className="p-8 text-center text-muted-foreground">
  Aucune candidature à afficher
  </div>
  ) : (
  filteredApplications.map((app) => {
- const isUnread = app.status ==='new' && !app.read_at;
+ const group = statusGroup(app.status);
+ const isNew = group === 'new';
  return (
  <div
  key={app.id}
  className={`p-6 transition-colors ${
- isUnread ?'bg-muted/50' :'hover:bg-muted'
+ isNew ?'bg-muted/50' :'hover:bg-muted'
  }`}
  >
  <div className="flex items-start justify-between">
@@ -222,21 +226,16 @@ export default function AdminPartnersApplications() {
  <Store className="h-4 w-4 text-muted-foreground" />
  {app.business_name}
  </h3>
- <span className={`badge ${STATUS_CONFIG[app.status]?.class ||'badge-warning'}`}>
- {STATUS_CONFIG[app.status]?.label || app.status}
+ <span className={`badge ${STATUS_CONFIG[group]?.class ||'badge-warning'}`}>
+ {STATUS_CONFIG[group]?.label || app.status}
  </span>
- {isUnread && (
- <span className="px-2 py-0.5 text-[10px] font-bold bg-muted text-muted-foreground rounded-full uppercase tracking-wider">
- Non lu
- </span>
- )}
  </div>
 
  {/* Details */}
  <div className="space-y-1.5">
  <p className="text-sm text-foreground flex items-center gap-2">
  <User className="h-3.5 w-3.5 text-muted-foreground" />
- {app.name}
+ {app.contact_name || '—'}
  </p>
  <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
  {app.email && (
@@ -271,36 +270,29 @@ export default function AdminPartnersApplications() {
  </div>
 
  {/* Description */}
- {app.description && (
+ {app.details?.message && (
  <p className="mt-3 text-sm text-muted-foreground whitespace-pre-wrap bg-muted rounded-lg p-3 border border-input">
- {app.description}
+ {app.details.message}
  </p>
  )}
  </div>
 
  {/* Actions */}
  <div className="flex gap-2 ml-4 flex-shrink-0">
- {app.status ==='new' && (
- <>
+ {isNew && (
  <button
- onClick={() => markAsRead(app.id)}
- className="p-2 text-amber-600 hover:bg-muted rounded-lg transition-colors"
- title="Marquer comme lu"
- >
- <CheckCircle2 className="h-5 w-5" />
- </button>
- <button
- onClick={() => updateStatus(app.id,'contacted')}
+ disabled={updating}
+ onClick={() => void updateStatus(app.id,'contacted')}
  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
  title="Marquer comme contacté"
  >
  <Phone className="h-5 w-5" />
  </button>
- </>
  )}
- {app.status ==='contacted' && (
+ {group ==='contacted' && (
  <button
- onClick={() => updateStatus(app.id,'validated')}
+ disabled={updating}
+ onClick={() => void updateStatus(app.id,'validated')}
  className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
  title="Valider le partenaire"
  >

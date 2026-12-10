@@ -59,7 +59,9 @@ img[src*="branding/hero-tropical"] + div.absolute.inset-0 + div.absolute.inset-x
 
 /* Partner hero: leave the photograph untouched and place information below. */
 main section.relative.overflow-hidden.bg-neutral-950.shadow-xl {
-  background: transparent !important;
+  background: #fff9f1 !important;
+  border: 1px solid #e7d4be;
+  box-shadow: 0 14px 32px rgb(77 53 24 / 8%) !important;
 }
 
 main section.relative.overflow-hidden.bg-neutral-950.shadow-xl > [data-smart-image-container="true"] + div.absolute.inset-0 {
@@ -70,6 +72,6 @@ main section.relative.overflow-hidden.bg-neutral-950.shadow-xl > [data-smart-ima
 main section.relative.overflow-hidden.bg-neutral-950.shadow-xl > div.absolute.inset-x-0.bottom-0 {
   position: static !important;
   inset: auto !important;
-  background: #171717 !important;
-  color: #fff !important;
+  background: #fff9f1 !important;
+  color: #263d32 !important;
 }

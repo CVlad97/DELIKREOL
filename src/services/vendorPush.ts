@@ -64,7 +64,18 @@ export async function refreshVendorPushStatus(): Promise<VendorPushStatus> {
   if (status !== 'granted') return status;
   const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.getSubscription();
-  return subscription ? 'subscribed' : 'granted';
+  if (!subscription) return 'granted';
+
+  const { userId, vendorId } = await getCurrentVendor();
+  const { data, error } = await supabase.from('vendor_push_subscriptions')
+    .select('id')
+    .eq('endpoint', subscription.endpoint)
+    .eq('user_id', userId)
+    .eq('vendor_id', vendorId)
+    .is('disabled_at', null)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? 'subscribed' : 'granted';
 }
 
 export async function disableVendorPush() {
@@ -72,9 +83,13 @@ export async function disableVendorPush() {
   const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.getSubscription();
   if (!subscription) return;
-  const endpoint = subscription.endpoint;
+  const { userId, vendorId } = await getCurrentVendor();
+  const disabledAt = new Date().toISOString();
+  const { error } = await supabase.from('vendor_push_subscriptions')
+    .update({ disabled_at: disabledAt, updated_at: disabledAt })
+    .eq('endpoint', subscription.endpoint)
+    .eq('user_id', userId)
+    .eq('vendor_id', vendorId);
+  if (error) throw error;
   await subscription.unsubscribe();
-  await supabase.from('vendor_push_subscriptions')
-    .update({ disabled_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .eq('endpoint', endpoint);
 }

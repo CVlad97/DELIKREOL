@@ -86,7 +86,18 @@ async function handleWorker(req: Request, body: any) {
       return json({ error: "invalid ack" }, 400);
     }
     const { data: current } = await admin.from("partner_notifications")
-      .select("attempts").eq("id", id).maybeSingle();
+      .select("attempts,order_id,status,sent_at").eq("id", id).eq("channel", "whatsapp").maybeSingle();
+    if (!current) return json({ error: "notification_not_found" }, 404);
+    if (current.status === "sent") {
+      // Repair a previously acknowledged notification if the order update failed.
+      if (current.order_id && current.sent_at) {
+        const { error: repairError } = await admin.from("orders")
+          .update({ partner_notified_at: current.sent_at })
+          .eq("id", current.order_id).is("partner_notified_at", null);
+        if (repairError) return json({ error: repairError.message }, 500);
+      }
+      return json({ ok: true, existing: true });
+    }
     const patch: Record<string, unknown> = {
       status,
       attempts: Number(current?.attempts ?? 0) + 1,
@@ -95,7 +106,11 @@ async function handleWorker(req: Request, body: any) {
       updated_at: new Date().toISOString(),
     };
     if (status === "sent") patch.sent_at = new Date().toISOString();
-    const { error } = await admin.from("partner_notifications").update(patch).eq("id", id);
+    const { error } = await admin.from("partner_notifications").update(patch).eq("id", id).eq("channel", "whatsapp");
+    if (!error && status === "sent" && current.order_id) {
+      const { error: orderError } = await admin.from("orders").update({ partner_notified_at: patch.sent_at }).eq("id", current.order_id).is("partner_notified_at", null);
+      if (orderError) return json({ error: orderError.message }, 500);
+    }
     return error ? json({ error: error.message }, 500) : json({ ok: true });
   }
   return json({ error: "unknown action" }, 400);

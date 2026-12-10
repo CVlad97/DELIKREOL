@@ -25,6 +25,7 @@ const adminNav = [
   { label: 'Finance', icon: DollarSign, path: '/admin/finance' },
   { label: 'Factures', icon: DollarSign, path: '/admin/factures' },
   { label: 'Feedback', icon: MessageCircle, path: '/admin/feedback' },
+  { label: 'Messages de contact', icon: MessageCircle, path: '/admin/messages' },
   { label: 'Candidatures', icon: ClipboardList, path: '/admin/applications' },
   { label: 'Validation traiteurs', icon: ChefHat, path: '/admin/caterer-validation' },
   { label: 'Accès pilote', icon: KeyRound, path: '/admin/acces-pilote' },

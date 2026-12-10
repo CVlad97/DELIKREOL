@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { DeliveryAvailability } from '../../components/DeliveryAvailability';
 import { Layout } from '../../components/layout/Layout';
+import { publicOrdersPaused } from '../../config/publicOrders';
 import { martiniqueCommunes } from '../../data/martiniqueCommunes';
 import { mockProducts } from '../../data/mockCatalog';
 import {
@@ -70,7 +71,7 @@ export default function HomePage() {
 
   useEffect(() => {
     trackPublicView();
-    document.title = 'DeliKreol — Commandez créole local en Martinique';
+    document.title = 'DeliKreol — Traiteurs et cuisine créole en Martinique';
     setPageMeta(
       'DeliKreol — Commandez créole local en Martinique',
       'Commandez des plats créoles maison chez des traiteurs locaux en Martinique. Retrait ou livraison selon disponibilité du partenaire.',
@@ -193,7 +194,7 @@ export default function HomePage() {
             Préouverture · Le traiteur confirme votre demande avant de préparer.
           </span>
         </div>
-        <div className="relative min-h-[620px] border-b border-orange-100/70">
+        <div className="relative min-h-[480px] border-b border-orange-100/70">
           <img
             src={publicAsset('branding/hero-tropical.png')}
             alt=""
@@ -204,21 +205,21 @@ export default function HomePage() {
           <div className="absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(255,250,245,0.99)_0%,rgba(255,248,237,0.94)_44%,rgba(255,248,237,0.54)_68%,rgba(23,63,50,0.14)_100%)]" />
           <div className="absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#fff8ed] to-transparent" />
 
-          <div className="relative z-20 mx-auto grid max-w-[1840px] gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-16">
+          <div className="relative z-20 mx-auto grid max-w-[1840px] gap-5 px-5 py-6 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-16">
             <div className="flex max-w-3xl flex-col justify-center">
               <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-orange-200/80 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-[#b74406] shadow-sm backdrop-blur">
                 <span className="text-lg">✦</span>
                 Retrait chez le traiteur · Livraison selon la commune
               </p>
 
-              <h1 className="max-w-4xl text-5xl font-black leading-[0.92] tracking-[-0.045em] text-[#075846] sm:text-7xl lg:text-[5.7rem]">
-                Commandez <span className="text-[#d54510]">créole local</span> en Martinique
+              <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.045em] text-[#075846] sm:text-7xl lg:text-[5.7rem]">
+                On mange quoi <span className="text-[#d54510]">aujourd’hui ?</span>
               </h1>
-              <p className="mt-5 max-w-2xl text-xl font-semibold text-[#4b5f55] sm:text-2xl">
-                Trouvez un plat qui vous plaît, composez votre menu et choisissez comment le récupérer.
+              <p className="mt-3 max-w-2xl text-base font-semibold text-[#4b5f55] sm:text-2xl">
+                Les saveurs péyi près de chez vous. Composez votre menu, à retirer ou à faire livrer selon disponibilité.
               </p>
 
-              <div className="mt-8 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
+              <div className="mt-4 grid max-w-4xl gap-3 rounded-[2rem] bg-white/95 p-2.5 shadow-[0_24px_80px_rgba(70,38,15,0.16)] ring-1 ring-white/80 backdrop-blur-xl md:grid-cols-[1fr_auto_auto]">
                 <label className="flex items-center gap-3 rounded-[1.5rem] bg-white px-5 py-4 text-sm font-black text-[#173f32] ring-1 ring-orange-100">
                   <MapPin className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
                   <select
@@ -241,7 +242,7 @@ export default function HomePage() {
                   to={`/catalogue${selectedCommune ? `?commune=${encodeURIComponent(selectedCommune)}` : ''}`}
                   className="inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-[#cc460f] px-7 py-4 text-base font-black text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5 hover:bg-[#b83d0c]"
                 >
-                  Commander maintenant
+                  {publicOrdersPaused ? 'Découvrir le catalogue' : 'Commander maintenant'}
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
@@ -251,64 +252,9 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-white px-6 py-4 text-base font-black text-[#173f32] ring-1 ring-orange-100 transition hover:-translate-y-0.5 hover:ring-[#cc460f]/40"
                 >
                   <Navigation className="h-5 w-5 text-[#d54510]" aria-hidden="true" />
-                  Me géolocaliser
+                  Géolocalisez-moi
                 </button>
               </div>
-
-              <div className="mt-6 grid max-w-2xl gap-3 sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
-                </div>
-                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
-                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
-                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
-                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link to="/devis" className="inline-flex items-center gap-2 rounded-full bg-[#cc460f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5" aria-label="Demander un devis traiteur pour un événement ou une entreprise">
-                  <ChefHat className="h-4 w-4" aria-hidden="true" /> Devis traiteur &amp; événements
-                </Link>
-                <Link to="/presentation" className="inline-flex items-center gap-2 rounded-full bg-[#173f32] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5">
-                  Voir la démo en 1 minute <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link to="/aide" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-[#173f32] shadow-sm ring-1 ring-orange-100 transition hover:-translate-y-0.5">
-                  Besoin d’aide pour commander ?
-                </Link>
-              </div>
-
-              <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
-                <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
-                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
-                  <div className="space-y-2 p-4 sm:p-5">
-                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
-                    <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
-                    <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Link to="/traiteur/langouste-house" className="inline-flex rounded-xl bg-[#173f32] px-4 py-2 text-sm font-bold text-white">Découvrir la fiche</Link>
-                      <Link to="/devis" className="inline-flex rounded-xl bg-[#cc460f] px-4 py-2 text-sm font-bold text-white">Demander un devis</Link>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <p className="mt-3 max-w-2xl rounded-2xl bg-white/85 px-4 py-3 text-sm font-bold leading-relaxed text-[#4b5f55] ring-1 ring-orange-100">
-                La livraison dépend du traiteur et de votre adresse. Les frais et le créneau sont confirmés avant la commande.
-              </p>
-
-              {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
-              <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
 
               {zoomImage && <div role="dialog" aria-modal="true" aria-label={zoomImage.name} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoomImage(null)} onKeyDown={e => { if(e.key === 'Escape') setZoomImage(null); }}><div className="max-w-3xl" onClick={e => e.stopPropagation()}><button autoFocus type="button" className="mb-2 rounded-full bg-white px-4 py-2 font-bold text-black" onClick={() => setZoomImage(null)}>Fermer ×</button><img src={zoomImage.src} alt={zoomImage.name} className="max-h-[75vh] w-full rounded-xl object-contain" /></div></div>}
               {nearbyProduct && (
@@ -320,7 +266,7 @@ export default function HomePage() {
                     </button>
                     <div className="flex min-w-0 flex-col justify-center p-4 sm:p-5">
                       <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#09614f]">
-                        Commander près de chez vous
+                        {publicOrdersPaused ? 'Découvrir près de chez vous' : 'Commander près de chez vous'}
                       </p>
                       <h2 className="mt-1 truncate text-xl font-black text-[#1e1d1a] sm:text-2xl">{nearbyProduct.name}</h2>
                       <p className="mt-1 text-sm font-bold text-[#6c6157]">
@@ -354,6 +300,46 @@ export default function HomePage() {
                 </div>
               )}
 
+              <div className="mt-6 hidden max-w-2xl gap-3 sm:grid sm:grid-cols-3" aria-label="Indicateurs de lancement DELIKREOL">
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{activePartnerCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Traiteurs visibles</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#cc460f]">{availableProductCount}</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Plats en vitrine</p>
+                </div>
+                <div className="rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-orange-100">
+                  <p className="text-2xl font-black text-[#09614f]">Pilote</p>
+                  <p className="text-xs font-black uppercase tracking-wide text-[#4b5f55]">Confirmation traiteur</p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-[#173f32] sm:text-sm">
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🌴 100% esprit péyi</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">🥘 Fait maison</span>
+                <span className="rounded-full bg-white/80 px-3 py-2 shadow-sm ring-1 ring-orange-100">📍 Près de chez vous</span>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link to="/devis" className="inline-flex items-center gap-2 rounded-full bg-[#cc460f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5" aria-label="Demander un devis traiteur pour un événement ou une entreprise">
+                  <ChefHat className="h-4 w-4" aria-hidden="true" /> Devis traiteur &amp; événements
+                </Link>
+                <Link to="/presentation" className="inline-flex items-center gap-2 rounded-full bg-[#173f32] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5">
+                  Voir la démo en 1 minute <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/aide" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-[#173f32] shadow-sm ring-1 ring-orange-100 transition hover:-translate-y-0.5">
+                  {publicOrdersPaused ? 'Une question sur DELIKREOL ?' : 'Besoin d’aide pour commander ?'}
+                </Link>
+              </div>
+
+              <p className="mt-3 max-w-2xl rounded-2xl bg-white/85 px-4 py-3 text-sm font-bold leading-relaxed text-[#4b5f55] ring-1 ring-orange-100">
+                La livraison dépend du traiteur et de votre adresse. Les frais et le créneau sont confirmés avant la commande.
+              </p>
+
+              {geoFeedback && <p className="mt-3 text-sm font-semibold text-[#4b5f55]">{geoFeedback}</p>}
+              <DeliveryAvailability commune={selectedCommune} coords={geoPosition} />
+
               <div className="mt-7 grid gap-3 text-sm font-bold text-[#294d41] sm:grid-cols-3">
                 <div className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/80 p-3 shadow-sm backdrop-blur">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-[#09614f] text-white"><Leaf className="h-5 w-5" /></span>
@@ -384,6 +370,21 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto max-w-[1840px] px-5 pb-12 sm:px-8 lg:px-16">
+              <section aria-label="Partenaire pilote mis en avant" className="mt-5 max-w-3xl overflow-hidden rounded-[1.5rem] border border-orange-200 bg-white shadow-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr]">
+                  <img src={publicAsset('vendors/langouste-house/bandeau-original.jpg')} alt="Logo Langouste House" loading="lazy" className="h-44 w-full bg-white object-contain p-3 sm:h-full"/>
+                  <div className="space-y-2 p-4 sm:p-5">
+                    <p className="text-xs font-black uppercase tracking-widest text-[#b84313]">Traiteur et mareyage · offre sur devis</p>
+                    <h2 className="text-xl font-black text-[#173f32]">Langouste House · Schœlcher</h2>
+                    <p className="text-sm text-[#4b5f55]">Langoustes grillées ou pochées, traiteur et demandes pour événements ou professionnels. Disponibilités, tarifs et livraison à confirmer par l'exploitant.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Link to="/traiteur/langouste-house" className="inline-flex rounded-xl bg-[#173f32] px-4 py-2 text-sm font-bold text-white">Découvrir la fiche</Link>
+                      <Link to="/devis" className="inline-flex rounded-xl bg-[#cc460f] px-4 py-2 text-sm font-bold text-white">Demander un devis</Link>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
           <section className="pt-8">
             <div className="mb-4 flex items-end justify-between gap-4">
               <div>
@@ -463,7 +464,7 @@ export default function HomePage() {
             <section className="rounded-[2rem] bg-[#fff8ed]">
               <div className="mb-3 flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-3xl font-black text-[#1e1d1a]">À commander maintenant</h2>
+                  <h2 className="text-3xl font-black text-[#1e1d1a]">{publicOrdersPaused ? 'À découvrir au catalogue' : 'À commander maintenant'}</h2>
                   <p className="text-base font-semibold text-[#6c6157]">Les meilleures ventes et plats disponibles dès le haut de page</p>
                 </div>
                 <Link to="/catalogue" className="inline-flex items-center gap-2 text-sm font-black text-[#cc460f]">
@@ -485,7 +486,7 @@ export default function HomePage() {
                         type="button"
                         onClick={() => navigate(`/produit/${product.id}`)}
                         className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-[#cc460f] text-white shadow-lg transition hover:scale-105"
-                        aria-label={`Commander ${product.name}`}
+                        aria-label={`${publicOrdersPaused ? 'Découvrir' : 'Commander'} ${product.name}`}
                       >
                         <Plus className="h-5 w-5" />
                       </button>

@@ -6,7 +6,10 @@ async function expectElementCenteredInHeader(page: Page, testId: string) {
 
   await expect(header).toBeVisible();
   await expect(brand).toBeVisible();
-  await expect(brand).toContainText('DELIKREOL');
+  const logo = brand.getByRole('img', { name: /DELIKREOL/i });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute('src', /branding\/logo-officiel\.webp$/);
+  await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   const [headerBox, brandBox] = await Promise.all([
     header.boundingBox(),
@@ -65,7 +68,6 @@ test.describe('En-tête DeliKreol centré et accessible', () => {
     await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Catalogue' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Traiteurs' }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Commander' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Partenaire' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Signaler un bug' })).toBeHidden();
   });

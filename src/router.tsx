@@ -1,5 +1,7 @@
+import { allowDemo } from './lib/supabase';
+import { publicOrdersPaused } from './config/publicOrders';
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { AuthReturnHandler } from './components/AuthReturnHandler';
@@ -94,6 +96,7 @@ const AdminSimulation = lazy(() => import('./pages/admin/AdminSimulation'));
 const AdminCatererValidation = lazy(() => import('./pages/admin/AdminCatererValidation'));
 const AdminFinance = lazy(() => import('./pages/admin/AdminFinance'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
+const AdminContactMessages = lazy(() => import('./pages/admin/ContactMessages'));
 const AdminPilotAccess = lazy(() => import('./pages/admin/AdminPilotAccess'));
 const AdminTraiteurMedia = lazy(() => import('./pages/admin/AdminTraiteurMedia'));
 const AdminPartnerCorrections = lazy(() => import('./pages/admin/AdminPartnerCorrections'));
@@ -218,21 +221,29 @@ export function AppRouter() {
                   <Route index element={<HomePage />} />
                   <Route path="mise-a-jour" element={<UpdatePage />} />
                   <Route path="mise-a-jour.html" element={<UpdatePage />} />
+                  <Route path="actualiser-app.html" element={<UpdatePage />} />
                   <Route path="accueil-premium" element={<PremiumHomePage />} />
                   <Route path="catalogue" element={<CataloguePage />} />
                   <Route path="produit/:slug" element={<ProductDetailPage />} />
                   <Route path="traiteurs" element={<TraiteursListPage />} />
                   <Route path="traiteur/:slug" element={<TraiteurDetailPage />} />
-                  <Route path="panier" element={<CartPage />} />
+                  <Route path="panier" element={publicOrdersPaused ? (
+                    <main className="mx-auto max-w-xl px-5 py-16">
+                      <h1 className="text-3xl font-bold">Les commandes en ligne arrivent bientôt</h1>
+                      <p className="mt-4">En attendant, découvrez les traiteurs ou contactez DELIKREOL pour une demande.</p>
+                      <Link className="mt-6 mr-5 inline-block font-bold text-primary underline" to="/traiteurs">Découvrir les traiteurs</Link>
+                      <Link className="mt-6 inline-block font-bold text-primary underline" to="/contact">Contacter DELIKREOL</Link>
+                    </main>
+                  ) : <CartPage />} />
                   <Route path="compte" element={<AccountPage />} />
                   <Route path="devis" element={<DevisPage />} />
                   <Route path="approvisionnement" element={<ApprovisionnementPage />} />
                   <Route path="devenir-partenaire" element={<DevenirPartenairePage />} />
                   <Route path="marches-publics" element={<MarchesPublicsPage />} />
                   <Route path="comptabilite" element={<ComptabilitePage />} />
-                  <Route path="demo" element={<DemoPage />} />
+                  <Route path="demo" element={allowDemo ? <DemoPage /> : <Navigate to="/" replace />} />
                   <Route path="presentation" element={<CommercialPresentationPage />} />
-                  <Route path="simulation-partenaires" element={<DemoMode onExit={() => window.location.assign('/catalogue-partenaire')} />} />
+                  <Route path="simulation-partenaires" element={allowDemo ? <DemoMode onExit={() => window.location.assign('/catalogue-partenaire')} /> : <Navigate to="/devenir-partenaire" replace />} />
                   <Route path="devenir-livreur" element={<DevenirLivreurPage />} />
                   <Route path="devenir-point-relais" element={<DevenirPointRelaisPage />} />
                   <Route path="points-relais" element={<PointsRelaisPage />} />
@@ -287,6 +298,7 @@ export function AppRouter() {
                   <Route path="finance" element={<AdminFinance />} />
                   <Route path="factures" element={<AdminInvoices />} />
                   <Route path="feedback" element={<AdminFeedback />} />
+                  <Route path="messages" element={<AdminContactMessages />} />
                   <Route path="applications" element={<AdminPartnersApplications />} />
                   <Route path="caterer-validation" element={<AdminCatererValidation />} />
                   <Route path="corrections-partenaires" element={<AdminPartnerCorrections />} />

@@ -300,8 +300,8 @@ export default function PartnerAccessPage() {
         <section className="mt-6 grid gap-3 md:grid-cols-4">
           <Link to="/catalogue-partenaire" className="rounded-2xl border bg-white p-4 font-black shadow-sm">🍽️ Gérer catalogue</Link>
           <Link to="/terminal-partenaire" className="rounded-2xl border bg-white p-4 font-black shadow-sm">💳 Terminal manuel</Link>
-          <Link to="/devenir-livreur" className="rounded-2xl border bg-white p-4 font-black shadow-sm">🛵 Test livreur</Link>
-          <Link to="/devenir-point-relais" className="rounded-2xl border bg-white p-4 font-black shadow-sm">📍 Test point relais</Link>
+          <Link to="/devenir-livreur" className="rounded-2xl border bg-white p-4 font-black shadow-sm">🛵 Devenir livreur</Link>
+          <Link to="/devenir-point-relais" className="rounded-2xl border bg-white p-4 font-black shadow-sm">📍 Devenir point relais</Link>
         </section>
 
         <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">

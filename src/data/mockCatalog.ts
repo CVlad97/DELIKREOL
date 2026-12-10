@@ -1,8 +1,9 @@
+import { studioPhotoUrl } from '../services/studioPhotoService';
 import type { MenuOptions } from '../types/menu';
 
 function vendorImage(path: string): string {
   const base = import.meta.env.BASE_URL || '/';
-  return `${base}${path.replace(/^\//, '')}`;
+  return studioPhotoUrl(`${base}${path.replace(/^\//, '')}`);
 }
 
 export const photoAConfirmer = vendorImage('vendors/_fallback/photo-a-confirmer.svg');

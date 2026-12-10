@@ -33,36 +33,36 @@ function formatDate(value?: string) {
 export function AdminLivreurs() {
  const [items, setItems] = useState<any[]>([]);
  const [loading, setLoading] = useState(true);
- const [source, setSource] = useState<'supabase' |'local'>('local');
+ const source = isDemoMode ? 'local' : 'supabase';
+ const [loadError, setLoadError] = useState(false);
  const [error, setError] = useState<string | null>(null);
  const [updatingId, setUpdatingId] = useState<string | null>(null);
  const { showSuccess, showError } = useToast();
 
  const loadApplications = async () => {
  setLoading(true);
+ setLoadError(false);
  setError(null);
-
- if (isSupabaseConfigured && !isDemoMode) {
  try {
+ if (isDemoMode) {
+ setItems(loadLocal().sort((a, b) => new Date(b.createdAt || b.created_at || 0).getTime() - new Date(a.createdAt || a.created_at || 0).getTime()));
+ return;
+ }
+ if (!isSupabaseConfigured) throw new Error('Supabase indisponible');
  const { data, error: dbError } = await supabase
  .from('driver_applications')
  .select('id,name,phone,whatsapp,email,commune,transport_mode,zones_acceptees,disponibilite,horaires,experience_livraison,status,created_at,siret,accepts_independent_status,accepts_service_charter,consent_at,identity_document_ready,professional_insurance_ready,vehicle_insurance_ready,driving_licence_ready,insulated_equipment,smartphone_gps')
  .order('created_at', { ascending: false });
 
  if (dbError) throw dbError;
- setItems(data || []);
- setSource('supabase');
+ setItems(data ?? []);
+ } catch (error) {
+ console.warn('[AdminLivreurs] Supabase load failed', error);
+ setItems([]);
+ setLoadError(true);
+ } finally {
  setLoading(false);
- return;
- } catch (err: any) {
- console.warn('[AdminLivreurs] Supabase load failed', err);
- setError(err?.message ||'Lecture Supabase impossible. Affichage local uniquement.');
  }
- }
-
- setItems(loadLocal().sort((a, b) => new Date(b.createdAt || b.created_at || 0).getTime() - new Date(a.createdAt || a.created_at || 0).getTime()));
- setSource('local');
- setLoading(false);
  };
 
  useEffect(() => {
@@ -71,38 +71,35 @@ export function AdminLivreurs() {
  }, []);
 
  const updateStatus = async (id: string, status: string) => {
- if (source !== 'supabase') {
-   setError('Mode consultation locale uniquement : reconnectez Supabase pour enregistrer une décision administrative.');
-   showError('Validation impossible hors connexion Supabase.');
-   return;
+ if (isDemoMode || !isSupabaseConfigured) {
+ showError('Validation impossible hors connexion Supabase.');
+ return;
  }
  const current = items.find((item) => item.id === id);
- const previous = current?.status ||'candidat';
  if (status === 'valide' && (!current?.accepts_independent_status || !current?.accepts_service_charter || !String(current?.siret || '').trim())) {
-   showError('Activation impossible : statut indépendant, charte et SIRET doivent être confirmés.');
-   return;
+ showError('Validation impossible : statut indépendant, charte et SIRET doivent être confirmés.');
+ return;
  }
+ setError(null);
  setUpdatingId(id);
-
- if (source ==='supabase' && isSupabaseConfigured && !isDemoMode) {
+ try {
  const { data, error: dbError } = await supabase
  .from('driver_applications')
  .update({ status })
  .eq('id', id)
  .select('id,status')
  .maybeSingle();
- if (dbError || !data) {
-   setError(dbError?.message ||'La modification n’a pas été enregistrée. Vérifiez les droits administrateur.');
-   setItems((prev) => prev.map((item) => item.id === id ? { ...item, status: previous } : item));
-   showError('Statut non modifié.');
-   setUpdatingId(null);
-   return;
- }
- }
- setItems((prev) => prev.map((item) => item.id === id ? { ...item, status } : item));
- setError(null);
- showSuccess(status === 'valide' ? 'Dossier validé. Compte livreur et accès aux missions à activer séparément.' : 'Statut de candidature enregistré.');
+
+ if (dbError || !data) throw dbError ?? new Error('Aucune candidature modifiée');
+ setItems((previous) => previous.map((item) => item.id === data.id ? { ...item, status: data.status } : item));
+ showSuccess(data.status === 'valide' ? 'Dossier validé. Compte livreur et accès aux missions à activer séparément.' : 'Statut de candidature enregistré.');
+ } catch (error) {
+ console.warn('[AdminLivreurs] Supabase update failed', error);
+ setError('La modification n’a pas été enregistrée. Réessayez ou vérifiez vos droits administrateur.');
+ showError('Statut non modifié.');
+ } finally {
  setUpdatingId(null);
+ }
  };
 
  return (
@@ -113,18 +110,20 @@ export function AdminLivreurs() {
  <p className="mt-1 text-xs text-muted-foreground">Source : {source ==='supabase' ?'Supabase' :'localStorage'}</p>
  <p className="mt-1 text-xs text-muted-foreground">La validation du dossier ne crée pas automatiquement un compte livreur et n'autorise aucune mission.</p>
  </div>
- <button onClick={loadApplications} className="rounded-lg bg-muted px-3 py-2 text-xs font-bold text-muted-foreground hover:text-foreground">
+ <button onClick={() => void loadApplications()} disabled={loading || updatingId !== null} className="rounded-lg bg-muted px-3 py-2 text-xs font-bold text-muted-foreground hover:text-foreground">
  Actualiser
  </button>
  </div>
 
- {error && <div className="mb-4 rounded-xl border border-input bg-muted p-3 text-sm text-muted-foreground">{error}</div>}
+ {error && <div role="alert" className="mb-4 rounded-xl border border-input bg-muted p-3 text-sm text-muted-foreground">{error}</div>}
 
  {loading ? (
  <div className="text-center py-12 bg-muted/20 rounded-xl">
  <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
  <p className="text-muted-foreground">Chargement des candidatures…</p>
  </div>
+ ) : loadError ? (
+ <p role="alert" className="text-sm text-destructive">Impossible de charger les candidatures en base. Cliquez sur Actualiser pour réessayer.</p>
  ) : items.length === 0 ? (
  <div className="text-center py-12 bg-muted/20 rounded-xl">
  <p className="text-muted-foreground">Aucune candidature livreur pour le moment.</p>
@@ -178,7 +177,7 @@ export function AdminLivreurs() {
  <select
  value={normalizeStatus(item.status)}
  onChange={(e) => void updateStatus(item.id, e.target.value)}
- disabled={updatingId === item.id}
+ disabled={isDemoMode || updatingId !== null}
  className="rounded-full border border-input bg-muted px-2 py-1 text-xs font-bold text-muted-foreground"
  >
  <option value="candidat">Candidat</option>

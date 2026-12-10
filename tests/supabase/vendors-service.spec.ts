@@ -50,7 +50,9 @@ function sparseVendor(overrides: Partial<VendorRaw> = {}): VendorRaw {
 describe('vendorsService', () => {
   it('returns the static catalogue when Supabase is not configured', async () => {
     const result = await getPublicVendors();
-    expect(result.vendors.length).toBeGreaterThanOrEqual(6);
+    expect(result.vendors.length).toBeGreaterThanOrEqual(5);
+    expect(result.vendors.some((vendor) => vendor.slug === 'les-delices-de-ninice')).toBe(true);
+    expect(result.vendors.some((vendor) => vendor.slug === 'saveurs-dafrique')).toBe(false);
     expect(result.vendors.some((vendor) => vendor.slug === 'goute-mwen')).toBe(true);
   });
 
@@ -111,21 +113,21 @@ describe('vendorsService', () => {
   });
 
 
-  it('keeps the validated static hero when a remote hero is actually a logo and recovers gallery media', () => {
-    const fallback = traiteurSpaces.find((vendor) => vendor.slug === 'les-delices-de-ninice');
+  it('keeps the validated static hero when a remote hero is a logo on a public partner', () => {
+    const fallback = traiteurSpaces.find((vendor) => vendor.slug === 'goute-mwen');
     expect(fallback).toBeDefined();
     const merged = mergeVendorWithStatic(
       sparseVendor({
-        name: 'Les Delices de Ninice',
-        business_name: 'Les Delices de Ninice',
-        hero_image: 'https://delikreol.com/vendors/ninice/logo-les-delices-de-ninice.webp',
-        gallery_images: ['https://delikreol.com/vendors/ninice/drive-reimport/IMG-20260521-WA0071.jpg'],
+        name: 'Gouté Mwen',
+        business_name: 'Gouté Mwen',
+        hero_image: 'https://delikreol.com/vendors/goute-mwen/logo.webp',
+        gallery_images: ['https://delikreol.com/vendors/goute-mwen/drive-reimport/photo.jpg'],
       }),
       fallback,
     );
     expect(merged?.heroImage).toBe(fallback?.heroImage);
     expect(merged?.galleryImages).toEqual(expect.arrayContaining(fallback?.galleryImages || []));
-    expect(merged?.galleryImages).toContain('https://delikreol.com/vendors/ninice/drive-reimport/IMG-20260521-WA0071.jpg');
+    expect(merged?.galleryImages).toContain('https://delikreol.com/vendors/goute-mwen/drive-reimport/photo.jpg');
   });
 
   it('rejects demo or non-public rows', () => {
@@ -168,10 +170,12 @@ describe('vendorsService', () => {
     expect(seed).not.toContain("'/vendors/an-tje-coco/portrait.jpg'");
   });
 
-  it('returns a vendor by normalized slug', async () => {
-    const result = await getVendorBySlug('les-delices-de-ninice');
+  it('returns a public vendor by normalized slug and keeps hidden vendors inaccessible', async () => {
+    const result = await getVendorBySlug('goute-mwen');
     expect(result.vendor).not.toBeNull();
-    expect(result.vendor?.name).toContain('Ninice');
+    expect(result.vendor?.name).toContain('Gouté Mwen');
+    expect((await getVendorBySlug('les-delices-de-ninice')).vendor?.name).toContain('Ninice');
+    expect((await getVendorBySlug('saveurs-dafrique')).vendor).toBeNull();
   });
 
   it('does not contain duplicate public vendor slugs', async () => {

@@ -61,8 +61,8 @@ export type TraiteurSpace = {
 
 const allPartnerProfiles: PartnerProfile[] = [...partnerProfiles, ...additionalPartnerProfiles];
 
-export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
-export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada']);
+export const PUBLIC_HIDDEN_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada', "Saveurs d'Afrique"]);
+export const PUBLIC_HIDDEN_PRODUCT_TRAITEURS = new Set(['An Tjè Coco', 'Chef à Mada', "Saveurs d'Afrique"]);
 
 const optimizedCoverSlugs = new Set([
   'cocos-food', 'les-delices-de-ninice', 'snack-save-peyia',
@@ -324,7 +324,8 @@ export const traiteurSpaces: TraiteurSpace[] = buildTraiteurSpaces();
 export const featuredTraiteurSpaces = traiteurSpaces.filter(t => t.status === 'public confirmé');
 
 export function getTraiteurSpaceBySlug(slug: string) {
-  const identity = normalizeSpaceSlug(slug).replace(/-/g, '');
+  const normalized = normalizeSpaceSlug(slug).replace(/-/g, '');
+  const identity = normalized === 'savepeyia' ? 'snacksavepeyia' : normalized;
   return traiteurSpaces.find((space) => normalizeSpaceSlug(space.slug).replace(/-/g, '') === identity);
 }
 

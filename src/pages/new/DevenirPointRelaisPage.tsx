@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { validApplicationPhone } from '../../utils/validation';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PackageCheck, Send, MessageCircle, CheckCircle2, Store, Clock } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { martiniqueCommunes } from '../../data/martiniqueCommunes';
-import { validateMartiniquePhone } from '../../utils/validation';
+import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../lib/supabase';
 
 const WHATSAPP_NUMBER = '596696653589';
 
@@ -48,23 +50,52 @@ function StepTitle({ step, id, title, hint }: { step: number; id: string; title:
 }
 
 export function DevenirPointRelaisPage() {
+  const { user, profile } = useAuth();
+  const [linkedVendor, setLinkedVendor] = useState(false);
   const [form, setForm] = useState({ business_name: '', manager_name: '', phone: '', whatsapp: '', email: '', commune: '', address: '', opening_hours: '', capacity: '' });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // Un traiteur connecté conserve son compte. On préremplit sa candidature
+  // relais à partir de sa fiche, sans changer ses droits ni activer le relais.
+  useEffect(() => {
+    if (!user?.id) return;
+    let mounted = true;
+    void supabase.from('vendors')
+      .select('business_name,name,phone,whatsapp,email,commune,address')
+      .eq('user_id', user.id).limit(1).maybeSingle()
+      .then(({ data, error }) => {
+        if (!mounted || error || !data) return;
+        setLinkedVendor(true);
+        setForm(current => ({
+          ...current,
+          business_name: current.business_name || data.business_name || data.name || '',
+          manager_name: current.manager_name || profile?.full_name || '',
+          phone: current.phone || data.phone || '',
+          whatsapp: current.whatsapp || data.whatsapp || '',
+          email: current.email || data.email || user.email || '',
+          commune: current.commune || data.commune || '',
+          address: current.address || data.address || '',
+        }));
+      });
+    return () => { mounted = false; };
+  }, [user?.id, user?.email, profile?.full_name]);
+
   const whatsappUrl = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(['Bonjour, je souhaite devenir point relais DELIKREOL.', ...Object.entries(form).filter(([,v]) => v.trim()).map(([k,v]) => `${FIELD_LABELS[k] ?? k} : ${v}`)].join('\n'))}`;
 
   const handleChange = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
+  const submissionInFlight = useRef(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submissionInFlight.current) return;
     setError('');
     if (form.business_name.trim().length < 2 || form.manager_name.trim().length < 2 || !form.phone || !form.commune) { setError('Nom de l’établissement, responsable, téléphone et commune requis'); return; }
-    if (!validateMartiniquePhone(form.phone)) { setError('Téléphone Martinique invalide (0696/0697)'); return; }
+    if (!validApplicationPhone(form.phone)) { setError('Indiquez un numéro de téléphone valide'); return; }
+    submissionInFlight.current = true;
     setSubmitting(true);
     try {
-      const { supabase } = await import('../../lib/supabase');
       if (supabase) {
         const { error: dbErr } = await supabase.from('relay_point_applications').insert([{ ...form, business_name: form.business_name.trim(), manager_name: form.manager_name.trim(), place_name: form.business_name.trim(), owner_name: form.manager_name.trim() }]);
         if (dbErr) throw dbErr;
@@ -73,6 +104,7 @@ export function DevenirPointRelaisPage() {
     } catch {
       setError('Votre candidature n’a pas été enregistrée. Transmettez-la directement par WhatsApp.');
     } finally {
+      submissionInFlight.current = false;
       setSubmitting(false);
     }
   };
@@ -88,7 +120,7 @@ export function DevenirPointRelaisPage() {
                 <CheckCircle2 size={40} aria-hidden />
               </div>
               <h1 className="font-display text-2xl font-black tracking-tight text-foreground">Merci pour votre candidature</h1>
-              <p className="text-sm leading-relaxed text-muted-foreground">DELIKREOL vous recontactera sous 48h.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">Votre candidature sera examinée avant toute activation du point relais.</p>
               <p className="text-sm leading-relaxed text-muted-foreground">Vous avez une question ? Contactez-nous sur WhatsApp.</p>
               <div className="space-y-2.5 pt-2">
                 <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens de candidater comme point relais DELIKREOL.')}`} target="_blank" rel="noopener noreferrer" className={whatsappButtonClass}>
@@ -115,10 +147,17 @@ export function DevenirPointRelaisPage() {
             </span>
             <h1 className="font-display text-3xl font-black leading-[1.1] tracking-tight text-foreground">Devenir point relais</h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Proposez votre commerce comme point de retrait et dépôt DELIKREOL.
+              Proposez votre commerce ou votre activité de traiteur comme point de retrait Click & Collect DELIKREOL.
             </p>
           </div>
         </header>
+
+        {linkedVendor && (
+          <div className="mt-4 rounded-2xl border border-success/30 bg-success/10 p-4 text-sm text-foreground">
+            <p className="font-bold">Vous êtes déjà traiteur DELIKREOL.</p>
+            <p className="mt-1">Vous pouvez candidater comme point relais avec ce même compte. Vos plats, vos accès et votre retrait actuel sont conservés. Le relais d’autres commandes sera activé après contrôle des horaires, de la capacité et des conditions de conservation.</p>
+          </div>
+        )}
 
         {/* Étapes + accès */}
         <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Étapes de la candidature">
@@ -139,7 +178,7 @@ export function DevenirPointRelaisPage() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" aria-describedby="relais-aide">
           <p id="relais-aide" className="text-xs leading-relaxed text-muted-foreground">
-            Les champs marqués d’un astérisque sont obligatoires. DELIKREOL vous recontacte pour valider le point de retrait.
+            Les champs marqués d’un astérisque sont obligatoires. Un traiteur peut aussi devenir point relais Click & Collect, sans deuxième compte, après validation de son établissement et de la capacité de conservation.
           </p>
 
           {/* Étape 1 — établissement */}

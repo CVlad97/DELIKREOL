@@ -18,6 +18,7 @@ import { BackBar } from '../../components/BackBar';
 import { ProductThumbnail } from '../../components/ProductThumbnail';
 import { SmartImage } from '../../components/SmartImage';
 import { ReviewSection } from '../../components/ReviewSection';
+import { publicOrdersPaused } from '../../config/publicOrders';
 import { useCart } from '../../contexts/CartContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatEuro, getTraiteurSpaceBySlug, PUBLIC_HIDDEN_PRODUCT_TRAITEURS } from '../../data/traiteurs';
@@ -29,15 +30,7 @@ import { getVendorBySlug } from '../../services/vendorsService';
 import { socialLabel, type SocialLinkSet } from '../../utils/socialLinks';
 import type { Product } from '../../types';
 
-const PARTNER_SIGNATURE_STYLES: Record<string, string> = {
-  'les-delices-de-ninice': 'border-[#d48f32] bg-[#5d154b]',
-  'saveurs-dafrique': 'border-[#c88c43] bg-[#482719]',
-  'cocos-food': 'border-[#b37c43] bg-[#301e15]',
-  'sweet-family-traiteur-orianne': 'border-[#c77992] bg-[#571e3e]',
-  'snack-save-peyia': 'border-[#a3a35b] bg-[#244a35]',
-  'goute-mwen': 'border-[#e6b35f] bg-[#5d2e70]',
-  'chef-a-mada': 'border-[#dc9b48] bg-[#5f251e]',
-};
+
 
 const WHATSAPP_NUMBER = '596696653589';
 const MADA_BADGE_TRAITEURS = new Set([
@@ -94,6 +87,7 @@ export function TraiteurDetailPage() {
   const [traiteur, setTraiteur] = useState(() => (slug ? getTraiteurSpaceBySlug(slug) || null : null));
   const [vendorLoading, setVendorLoading] = useState(true);
   const [liveProducts, setLiveProducts] = useState<PublicCatalogProduct[]>([]);
+  const [storyExpanded, setStoryExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -194,7 +188,8 @@ export function TraiteurDetailPage() {
   const showMadaBadge = MADA_BADGE_TRAITEURS.has(traiteur.name);
   const isLangousteHouse = traiteur.slug === 'langouste-house';
   const identityLogoFile = PARTNER_IDENTITY_FILES[traiteur.slug] || null;
-  const identityStyle = PARTNER_SIGNATURE_STYLES[traiteur.slug] || 'border-[#bd985f] bg-[#30261d]';
+  const partnerStory = traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer || "";
+  const briefStory = partnerStory.length > 220 ? `${partnerStory.slice(0, 216).replace(/\s+\S*$/, "")}…` : partnerStory;
   const isGouteMwen = traiteur.slug === 'goute-mwen';
   const useContainedHero = isGouteMwen || isChefMada || isNinice || isLangousteHouse;
   const firstProductImage = menuItems.find((item) => Boolean(item.image))?.image || null;
@@ -237,7 +232,7 @@ export function TraiteurDetailPage() {
   };
 
   const devisMessage = encodeURIComponent(
-    `Bonjour DeliKreol, je souhaite commander chez ${traiteur.name}.\n` +
+    `Bonjour DeliKreol, pouvez-vous vérifier les disponibilités et me proposer un devis pour ${traiteur.name} ?\n` +
     `Date souhaitée :\nQuantité :\nRetrait ou livraison :\nAdresse :`,
   );
 
@@ -255,9 +250,9 @@ export function TraiteurDetailPage() {
                 alt={`${traiteur.name} — visuel principal`}
                 kind={useContainedHero ? 'packaging' : 'ambient'}
                 fit={useContainedHero ? 'contain' : 'cover'}
-                aspectRatio="16 / 8"
+                aspectRatio={isLangousteHouse ? "21 / 7" : "16 / 8"}
                 priority
-                containerClassName="w-full min-h-[360px] sm:min-h-[430px]"
+                containerClassName={isLangousteHouse ? "w-full min-h-[150px] sm:min-h-[210px]" : "w-full min-h-[360px] sm:min-h-[430px]"}
                 imgClassName="product-photo-natural"
               />
             ) : (
@@ -270,11 +265,11 @@ export function TraiteurDetailPage() {
             <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {isVerified && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/90 px-3 py-1 text-xs font-bold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/90 px-3 py-1 text-xs font-bold text-white">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Partenaire référencé
                   </span>
                 )}
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+                <span className="rounded-full bg-[#e4ece4] px-3 py-1 text-xs font-bold text-[#355547]">
                   {traiteur.photoStatus === 'confirmée' ? 'Photos validées' : 'Visuels en validation'}
                 </span>
                 {showMadaBadge && (
@@ -298,7 +293,7 @@ export function TraiteurDetailPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="max-w-3xl">
                   <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{traiteur.name}</h1>
-                  <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-lg">
+                  <p className="mt-2 max-w-2xl text-sm text-[#526b5c] sm:text-lg">
                     {traiteur.promise || traiteur.offer}
                   </p>
                 </div>
@@ -314,20 +309,21 @@ export function TraiteurDetailPage() {
           </section>
 
           { (
-            <section className={`mt-6 flex flex-col gap-4 rounded-2xl border p-5 text-white shadow-lg sm:flex-row sm:items-center sm:p-6 ${identityStyle}`} aria-label={`Univers de ${traiteur.name}`}>
+            <section className={`mt-6 flex flex-col gap-4 rounded-2xl border border-[#e7d4be] bg-[#fff9f1] p-4 text-[#254437] shadow-sm sm:flex-row sm:items-center sm:p-6`} aria-label={`Univers de ${traiteur.name}`}>
               {identityLogoFile ? (
                 <div className="flex h-28 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-3 shadow-lg">
                   <img src={`${import.meta.env.BASE_URL}${identityLogoFile}`} alt={`Identité visuelle de ${traiteur.name}`} loading="lazy" className="h-full w-full object-contain" />
                 </div>
               ) : null}
-              {traiteur.portraitImage && traiteur.slug !== 'goute-mwen' ? (
+              {traiteur.portraitImage && !identityLogoFile && traiteur.slug !== 'goute-mwen' ? (
                 <img src={traiteur.portraitImage} alt={`Photo de présentation de ${traiteur.name}`} loading="lazy" className="h-28 w-36 shrink-0 rounded-xl bg-white/10 object-cover" />
               ) : null}
               {isLangousteHouse && <img src={`${import.meta.env.BASE_URL}vendors/langouste-house/terrasse.jpg`} alt="Terrasse de Langouste House" loading="lazy" className="h-28 w-36 shrink-0 rounded-xl object-cover" />}
               <div>
                 <h2 className="text-xl font-black sm:text-2xl">L’univers de {traiteur.name}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">{traiteur.story || traiteur.description || traiteur.specialty || traiteur.offer}</p>
-                <p className="mt-2 text-xs text-white/75">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-[#3d574a]">{storyExpanded ? partnerStory : briefStory}</p>
+                {partnerStory.length > 220 && <button type="button" className="mt-2 min-h-9 text-sm font-bold text-[#964008] underline-offset-4 hover:underline" onClick={() => setStoryExpanded((value) => !value)} aria-expanded={storyExpanded}>{storyExpanded ? "Réduire" : "Lire la suite"}</button>}
+                <p className="mt-2 text-xs text-[#64796b]">Consultez les photos et les plats de ce partenaire ; les offres et disponibilités restent soumises à confirmation.</p>
               </div>
             </section>
           )}
@@ -377,19 +373,21 @@ export function TraiteurDetailPage() {
             </div>
 
             <aside className="h-fit rounded-3xl bg-neutral-950 p-6 text-white shadow-sm sm:p-8">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-secondary">Commander</p>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-secondary">{publicOrdersPaused ? 'Disponibilités et devis' : 'Commander'}</p>
               <h2 className="mt-2 text-2xl font-black">Envie de goûter ?</h2>
               <p className="mt-2 text-sm text-white/70">
                 {isLangousteHouse ? 'Découvrez la carte prévisionnelle et contactez DeliKreol pour vérifier les disponibilités. Les commandes en ligne ne sont pas encore ouvertes.' : isChefMada
                   ? 'Cette vitrine regroupe des plats partenaires. Les commandes passent uniquement par devis et créneau planifié.'
-                  : 'Ajoutez les produits au panier ou vérifiez les disponibilités avec DeliKreol.'}
+                  : publicOrdersPaused
+                    ? 'Consultez la carte et contactez DeliKreol pour vérifier les disponibilités ou demander un devis.'
+                    : 'Ajoutez les produits au panier ou vérifiez les disponibilités avec DeliKreol.'}
               </p>
               <SocialLinks links={traiteur.socialLinks} />
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${devisMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 font-black text-success-foreground"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 font-bold text-success-foreground"
               >
                 <MessageCircle className="h-5 w-5" /> Vérifier les disponibilités
               </a>
@@ -430,7 +428,7 @@ export function TraiteurDetailPage() {
                 {menuItems.map((item) => (
                   <article
                     key={`${traiteur.slug}-${item.name}`}
-                    className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                    className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#ecd9c5] bg-[#fffaf5] text-[#263b32] shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
                   >
                     {'isSignature' in item && item.isSignature && <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-amber-950 shadow"><Star className="h-3.5 w-3.5 fill-current" /> Produit signature</span>}
                     <ProductThumbnail
@@ -439,8 +437,8 @@ export function TraiteurDetailPage() {
                       productName={item.name}
                       vendorName={traiteur.name}
                       category={item.category}
-                      aspectRatio="1 / 1"
-                      containerClassName="w-full bg-white"
+                      aspectRatio="4 / 3"
+                      containerClassName="w-full bg-[#fffaf4]"
                       imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
                       showBadge
                     />
@@ -454,10 +452,10 @@ export function TraiteurDetailPage() {
                           {item.name.includes('prix / 100 g') && <span className="block text-center text-xs font-semibold">/ 100 g</span>}
                         </span>
                       </div>
-                      <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+                      <p className="mt-2 line-clamp-3 text-sm text-[#526b5c]">
                         {item.description || 'Demandez au traiteur ce que le plat contient.'}
                       </p>
-                      <p className="mt-2 text-xs text-muted-foreground">Pour les ingrédients et allergènes, demandez la fiche du plat au traiteur avant de commander.</p>
+                      <p className="mt-2 text-xs text-[#64796b]">Pour les ingrédients et allergènes, demandez la fiche du plat au traiteur avant de commander.</p>
                       {isChefMada ? (
                         <Link
                           to="/devis"
@@ -499,10 +497,10 @@ export function TraiteurDetailPage() {
           </section>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 backdrop-blur sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-2 py-1.5 backdrop-blur sm:hidden">
           <div className="mx-auto flex max-w-md gap-2">
             {!isChefMada && !isLangousteHouse && (
-              <Link to="/panier" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-black text-primary-foreground">
+              <Link to="/panier" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-bold text-primary-foreground">
                 <ShoppingCart className="h-4 w-4" /> Panier
               </Link>
             )}
@@ -510,7 +508,7 @@ export function TraiteurDetailPage() {
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${devisMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 font-black text-success-foreground"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 font-bold text-success-foreground"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>

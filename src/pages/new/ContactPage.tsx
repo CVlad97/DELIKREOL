@@ -1,10 +1,12 @@
-import { useState, useEffect, FormEvent } from'react';
+import { useRef, useState, useEffect, FormEvent } from'react';
 import { Link } from'react-router-dom';
 import { MessageCircle, Mail, Phone, MapPin, Clock, Send } from'lucide-react';
 import { Layout } from'../../components/layout/Layout';
 import { BackBar } from'../../components/BackBar';
 import { trackPublicView } from'../../services/metricsService';
 import { setPageMeta } from'../../services/seo';
+import { supabase } from '../../lib/supabase';
+import { validateEmail, validApplicationPhone } from '../../utils/validation';
 
 const WHATSAPP_NUMBER ='596696653589';
 const CONTACT_EMAIL ='contact@delikreol.com';
@@ -55,9 +57,12 @@ const initialFormData: ContactFormData = {
 };
 
 export function ContactPage() {
- useEffect(() => { trackPublicView(); setPageMeta('Contact — DeliKreol | Nous écrire','Contactez l\'équipe DeliKreol par WhatsApp, email ou formulaire. Réponse sous 24h.'); }, []);
+ useEffect(() => { trackPublicView(); setPageMeta('Contact — DeliKreol | Nous écrire','Contactez l\'équipe DeliKreol par WhatsApp, email ou formulaire.'); }, []);
  const [form, setForm] = useState<ContactFormData>(initialFormData);
  const [submitted, setSubmitted] = useState(false);
+ const [sending, setSending] = useState(false);
+ const [submissionError, setSubmissionError] = useState('');
+ const sendingRef = useRef(false);
 
  const handleChange = (
  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -79,25 +84,43 @@ export function ContactPage() {
  return lines.filter(Boolean).join('\n');
  };
 
- const handleSubmit = (e: FormEvent) => {
+ const handleSubmit = async (e: FormEvent) => {
  e.preventDefault();
+ if (sendingRef.current) return;
+ setSubmissionError('');
 
- const existing = JSON.parse(localStorage.getItem('delikreol_contact_messages') ||'[]');
- const entry = {
- ...form,
- id: `contact_${Date.now()}`,
- createdAt: new Date().toISOString(),
- status:'nouveau',
- };
- existing.push(entry);
- localStorage.setItem('delikreol_contact_messages', JSON.stringify(existing));
+ const name = form.nom.trim();
+ const email = form.email.trim();
+ const phone = form.telephone.trim();
+ const message = form.message.trim();
+ if (!name || !validateEmail(email) || (phone && !validApplicationPhone(phone)) || message.length < 2) {
+   setSubmissionError('Vérifiez votre nom, votre e-mail, votre téléphone si renseigné et le contenu du message.');
+   return;
+ }
 
- setSubmitted(true);
+ sendingRef.current = true;
+ setSending(true);
+ try {
+   const { error } = await supabase.from('contact_messages').insert({
+     sender_name: name,
+     sender_email: email,
+     sender_phone: phone || null,
+     subject: form.sujet,
+     message,
+   });
+   if (error) throw error;
+   setSubmitted(true);
+ } catch {
+   setSubmissionError('Votre message n’a pas été enregistré. Réessayez ou envoyez-le par WhatsApp.');
+ } finally {
+   sendingRef.current = false;
+   setSending(false);
+ }
  };
 
  const openWhatsApp = () => {
  const msg = encodeURIComponent(buildWhatsAppMessage());
- window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`,'_blank');
+ window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
  };
 
  if (submitted) {
@@ -108,9 +131,9 @@ export function ContactPage() {
  <div className="inline-flex p-4 bg-green-100 text-green-600 rounded-full">
  <Send size={48} />
  </div>
- <h2 className="text-2xl font-bold text-foreground">Message envoyé !</h2>
+ <h2 className="text-2xl font-bold text-foreground">Message enregistré</h2>
  <p className="text-muted-foreground leading-relaxed">
- Merci pour votre message. Nous vous répondrons dans les plus brefs délais.
+ Merci. Votre message est disponible dans la messagerie de l’équipe DELIKREOL.
  </p>
  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
  <button
@@ -200,6 +223,7 @@ export function ContactPage() {
  id="telephone"
  name="telephone"
  type="tel"
+ maxLength={30}
  value={form.telephone}
  onChange={handleChange}
  className="w-full px-4 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition"
@@ -237,6 +261,8 @@ export function ContactPage() {
  id="message"
  name="message"
  required
+ minLength={2}
+ maxLength={2000}
  rows={5}
  value={form.message}
  onChange={handleChange}
@@ -250,12 +276,20 @@ export function ContactPage() {
  <span>J'accepte que mes données soient collectées et traitées conformément à la <Link to="/confidentialite" className="text-primary hover:underline">Politique de Confidentialité</Link>. (RGPD art. 6)</span>
  </label>
 
+ {submissionError && (
+ <div role="alert" className="space-y-2 rounded-xl border border-red-200 p-3 text-sm text-red-700">
+ <p>{submissionError}</p>
+ <button type="button" className="font-bold underline" onClick={openWhatsApp}>Envoyer par WhatsApp</button>
+ </div>
+ )}
+
  <button
  type="submit"
+ disabled={sending}
  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary text-primary-foreground rounded-xl font-bold transition-colors"
  >
  <Send size={18} />
- Envoyer le message
+ {sending ? 'Enregistrement…' : 'Envoyer le message'}
  </button>
  </form>
  </div>
@@ -324,7 +358,7 @@ export function ContactPage() {
  <h3 className="text-sm font-bold text-green-800">WhatsApp rapide</h3>
  </div>
  <p className="text-xs text-green-700 leading-relaxed">
- Besoin d'une réponse immédiate ? Envoyez-nous un message directement sur WhatsApp.
+ Vous pouvez aussi nous écrire directement sur WhatsApp.
  </p>
  <a
  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Bonjour DeliKreol, j'ai une question concernant vos services.")}`}
