@@ -10,33 +10,35 @@ export const isSupabaseConfigured =
   typeof supabaseAnonKey === 'string' &&
   supabaseAnonKey.length > 0;
 
-const explicitDemoEnvironment = import.meta.env.VITE_DEMO_MODE === 'true';
+export const allowDemo = import.meta.env.DEV || import.meta.env.MODE === 'test';
+const explicitDemoEnvironment = allowDemo && import.meta.env.VITE_DEMO_MODE === 'true';
 const explicitSimulationRoute =
+  allowDemo &&
   typeof window !== 'undefined' &&
   (window.location.pathname.startsWith('/demo') ||
     window.location.pathname.startsWith('/simulation-partenaires') ||
     new URL(window.location.href).searchParams.get('mode') === 'simulation');
 
-// Older builds persisted a demo override in localStorage. Once production is
-// correctly connected to Supabase, that stale flag must not keep an installed
-// PWA or the admin/control app trapped in demo mode forever.
 if (typeof window !== 'undefined' && isSupabaseConfigured && !explicitDemoEnvironment && !explicitSimulationRoute) {
   try {
     window.localStorage.removeItem('delikreol_demo_override');
   } catch {
-    // Storage can be unavailable in hardened/private browsers.
+    // Storage may be unavailable in private browsers.
   }
 }
 
-const demoOverride =
-  typeof window !== 'undefined' &&
-  window.sessionStorage.getItem('delikreol_demo_override') === 'true';
+function hasDemoOverride() {
+  if (!allowDemo || typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem('delikreol_demo_override') === 'true';
+  } catch {
+    return false;
+  }
+}
 
 export const isDemoMode =
-  explicitDemoEnvironment ||
-  !isSupabaseConfigured ||
-  explicitSimulationRoute ||
-  demoOverride;
+  allowDemo &&
+  (explicitDemoEnvironment || !isSupabaseConfigured || explicitSimulationRoute || hasDemoOverride());
 
 let client: SupabaseClient;
 

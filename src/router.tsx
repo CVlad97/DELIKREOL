@@ -1,5 +1,6 @@
+import { allowDemo } from './lib/supabase';
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { AuthReturnHandler } from './components/AuthReturnHandler';
@@ -231,9 +232,9 @@ export function AppRouter() {
                   <Route path="devenir-partenaire" element={<DevenirPartenairePage />} />
                   <Route path="marches-publics" element={<MarchesPublicsPage />} />
                   <Route path="comptabilite" element={<ComptabilitePage />} />
-                  <Route path="demo" element={<DemoPage />} />
+                  <Route path="demo" element={allowDemo ? <DemoPage /> : <Navigate to="/" replace />} />
                   <Route path="presentation" element={<CommercialPresentationPage />} />
-                  <Route path="simulation-partenaires" element={<DemoMode onExit={() => window.location.assign('/catalogue-partenaire')} />} />
+                  <Route path="simulation-partenaires" element={allowDemo ? <DemoMode onExit={() => window.location.assign('/catalogue-partenaire')} /> : <Navigate to="/devenir-partenaire" replace />} />
                   <Route path="devenir-livreur" element={<DevenirLivreurPage />} />
                   <Route path="devenir-point-relais" element={<DevenirPointRelaisPage />} />
                   <Route path="points-relais" element={<PointsRelaisPage />} />
