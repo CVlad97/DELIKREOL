@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test';
 test('public home: hero CTA opens catalogue and product can be added', async ({ page }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: /Commandez créole local en Martinique/i })
+    page.getByRole('heading', { name: /On mange quoi aujourd’hui/i })
   ).toBeVisible();
 
-  const catalogueCta = page.getByRole('link', { name: /Commander maintenant/i }).first();
+  const catalogueCta = page.getByRole('link', { name: /^(Découvrir le catalogue|Commander maintenant)$/i }).first();
   await expect(catalogueCta).toBeVisible();
   await catalogueCta.click();
 

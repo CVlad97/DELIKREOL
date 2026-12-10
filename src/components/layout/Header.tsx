@@ -1,3 +1,4 @@
+import { publicOrdersPaused } from '../../config/publicOrders';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -107,7 +108,9 @@ export function Header() {
   const { user, profile } = useAuth();
   const location = useLocation();
   const { t } = useTranslation();
-  const localizedPrimaryNavItems = primaryNavItems.map((item) => ({
+  const localizedPrimaryNavItems = primaryNavItems
+    .filter((item) => !publicOrdersPaused || item.label !== 'Commander')
+    .map((item) => ({
     ...item,
     label: item.label === 'Catalogue' ? t('nav.catalog')
       : item.label === 'Traiteurs' ? t('nav.traiteurs')
