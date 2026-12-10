@@ -96,6 +96,7 @@ const AdminSimulation = lazy(() => import('./pages/admin/AdminSimulation'));
 const AdminCatererValidation = lazy(() => import('./pages/admin/AdminCatererValidation'));
 const AdminFinance = lazy(() => import('./pages/admin/AdminFinance'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
+const AdminContactMessages = lazy(() => import('./pages/admin/ContactMessages'));
 const AdminPilotAccess = lazy(() => import('./pages/admin/AdminPilotAccess'));
 const AdminTraiteurMedia = lazy(() => import('./pages/admin/AdminTraiteurMedia'));
 const AdminPartnerCorrections = lazy(() => import('./pages/admin/AdminPartnerCorrections'));
@@ -297,6 +298,7 @@ export function AppRouter() {
                   <Route path="finance" element={<AdminFinance />} />
                   <Route path="factures" element={<AdminInvoices />} />
                   <Route path="feedback" element={<AdminFeedback />} />
+                  <Route path="messages" element={<AdminContactMessages />} />
                   <Route path="applications" element={<AdminPartnersApplications />} />
                   <Route path="caterer-validation" element={<AdminCatererValidation />} />
                   <Route path="corrections-partenaires" element={<AdminPartnerCorrections />} />

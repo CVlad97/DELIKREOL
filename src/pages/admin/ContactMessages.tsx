@@ -5,18 +5,19 @@ import { useToast } from'../../contexts/ToastContext';
 
 interface ContactMessage {
  id: string;
- name: string;
- email: string;
+ sender_name: string | null;
+ sender_email: string | null;
+ sender_phone: string | null;
+ subject: string | null;
  message: string;
- status:'new' |'read' |'archived';
- created_at: string;
- read_at: string | null;
+ status: 'unread' | 'read' | 'replied' | 'archived' | null;
+ created_at: string | null;
 }
 
 export default function ContactMessages() {
  const [messages, setMessages] = useState<ContactMessage[]>([]);
  const [loading, setLoading] = useState(true);
- const [filter, setFilter] = useState<'all' |'new' |'read' |'archived'>('all');
+ const [filter, setFilter] = useState<'all' |'unread' |'read' |'archived'>('all');
  const { showToast } = useToast();
 
  useEffect(() => {
@@ -27,7 +28,7 @@ export default function ContactMessages() {
  try {
  const { data, error } = await supabase
  .from('contact_messages')
- .select('*')
+ .select('id,sender_name,sender_email,sender_phone,subject,message,status,created_at')
  .order('created_at', { ascending: false });
 
  if (error) throw error;
@@ -42,17 +43,14 @@ export default function ContactMessages() {
 
  const updateMessageStatus = async (id: string, status:'read' |'archived') => {
  try {
- const updates: Record<string, unknown> = { status };
- if (status ==='read') {
- updates.read_at = new Date().toISOString();
- }
-
- const { error } = await supabase
+ const { data, error } = await supabase
  .from('contact_messages')
- .update(updates)
- .eq('id', id);
+ .update({ status })
+ .eq('id', id)
+ .select('id')
+ .maybeSingle();
 
- if (error) throw error;
+ if (error || !data) throw error ?? new Error('Mise à jour refusée');
 
  await loadMessages();
  showToast(
@@ -71,7 +69,7 @@ export default function ContactMessages() {
 
  const stats = {
  total: messages.length,
- new: messages.filter((m) => m.status ==='new').length,
+ new: messages.filter((m) => m.status ==='unread').length,
  read: messages.filter((m) => m.status ==='read').length,
  archived: messages.filter((m) => m.status ==='archived').length,
  };
@@ -124,9 +122,9 @@ export default function ContactMessages() {
  Tous ({stats.total})
  </button>
  <button
- onClick={() => setFilter('new')}
+ onClick={() => setFilter('unread')}
  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
- filter ==='new'
+ filter ==='unread'
  ?'bg-success text-white'
  :'bg-muted text-foreground hover:bg-gray-200'
  }`}
@@ -168,9 +166,9 @@ export default function ContactMessages() {
  <div className="flex-1">
  <div className="flex items-center gap-3 mb-2">
  <h3 className="text-lg font-semibold text-foreground">
- {message.name}
+ {message.sender_name || 'Nom non renseigné'}
  </h3>
- {message.status ==='new' && (
+ {message.status ==='unread' && (
  <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
  Nouveau
  </span>
@@ -178,6 +176,11 @@ export default function ContactMessages() {
  {message.status ==='read' && (
  <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
  Lu
+ </span>
+ )}
+ {message.status ==='replied' && (
+ <span className="px-2 py-1 text-xs font-medium bg-muted text-foreground rounded-full">
+ Répondu
  </span>
  )}
  {message.status ==='archived' && (
@@ -189,11 +192,11 @@ export default function ContactMessages() {
  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
  <span className="flex items-center gap-1">
  <Mail className="h-4 w-4" />
- {message.email}
+ {message.sender_email || 'E-mail non renseigné'}
  </span>
  <span className="flex items-center gap-1">
  <Calendar className="h-4 w-4" />
- {new Date(message.created_at).toLocaleDateString('fr-FR', {
+ {message.created_at && new Date(message.created_at).toLocaleDateString('fr-FR', {
  day:'numeric',
  month:'long',
  year:'numeric',
@@ -202,10 +205,12 @@ export default function ContactMessages() {
  })}
  </span>
  </div>
+ {message.sender_phone && <p className="mb-2 text-sm text-muted-foreground">{message.sender_phone}</p>}
+ {message.subject && <p className="mb-1 font-semibold text-foreground">{message.subject}</p>}
  <p className="text-foreground whitespace-pre-wrap">{message.message}</p>
  </div>
  <div className="flex gap-2 ml-4">
- {message.status ==='new' && (
+ {message.status ==='unread' && (
  <button
  onClick={() => updateMessageStatus(message.id,'read')}
  className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"

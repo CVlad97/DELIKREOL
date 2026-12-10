@@ -68,6 +68,7 @@ const routes = [
   'admin/finance',
   'admin/factures',
   'admin/feedback',
+  'admin/messages',
   'admin/applications',
   'admin/caterer-validation',
   'admin/corrections-partenaires',
