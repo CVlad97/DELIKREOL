@@ -1,6 +1,6 @@
 import { allowDemo } from './lib/supabase';
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { AuthReturnHandler } from './components/AuthReturnHandler';
@@ -225,7 +225,14 @@ export function AppRouter() {
                   <Route path="produit/:slug" element={<ProductDetailPage />} />
                   <Route path="traiteurs" element={<TraiteursListPage />} />
                   <Route path="traiteur/:slug" element={<TraiteurDetailPage />} />
-                  <Route path="panier" element={<CartPage />} />
+                  <Route path="panier" element={import.meta.env.VITE_PUBLIC_ORDERS_PAUSED === 'true' ? (
+                    <main className="mx-auto max-w-xl px-5 py-16">
+                      <h1 className="text-3xl font-bold">Les commandes en ligne arrivent bientôt</h1>
+                      <p className="mt-4">En attendant, découvrez les traiteurs ou contactez DELIKREOL pour une demande.</p>
+                      <Link className="mt-6 mr-5 inline-block font-bold text-primary underline" to="/traiteurs">Découvrir les traiteurs</Link>
+                      <Link className="mt-6 inline-block font-bold text-primary underline" to="/contact">Contacter DELIKREOL</Link>
+                    </main>
+                  ) : <CartPage />} />
                   <Route path="compte" element={<AccountPage />} />
                   <Route path="devis" element={<DevisPage />} />
                   <Route path="approvisionnement" element={<ApprovisionnementPage />} />
