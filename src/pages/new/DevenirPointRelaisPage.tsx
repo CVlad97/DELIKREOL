@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { validApplicationPhone } from '../../utils/validation';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PackageCheck, Send, MessageCircle, CheckCircle2, Store, Clock } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { martiniqueCommunes } from '../../data/martiniqueCommunes';
-import { validateMartiniquePhone } from '../../utils/validation';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 
@@ -85,12 +85,15 @@ export function DevenirPointRelaisPage() {
 
   const handleChange = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
+  const submissionInFlight = useRef(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submissionInFlight.current) return;
     setError('');
     if (form.business_name.trim().length < 2 || form.manager_name.trim().length < 2 || !form.phone || !form.commune) { setError('Nom de l’établissement, responsable, téléphone et commune requis'); return; }
-    if (!validateMartiniquePhone(form.phone)) { setError('Téléphone Martinique invalide (0696/0697)'); return; }
+    if (!validApplicationPhone(form.phone)) { setError('Indiquez un numéro de téléphone valide'); return; }
+    submissionInFlight.current = true;
     setSubmitting(true);
     try {
       if (supabase) {
@@ -101,6 +104,7 @@ export function DevenirPointRelaisPage() {
     } catch {
       setError('Votre candidature n’a pas été enregistrée. Transmettez-la directement par WhatsApp.');
     } finally {
+      submissionInFlight.current = false;
       setSubmitting(false);
     }
   };

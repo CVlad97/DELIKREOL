@@ -1,4 +1,5 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { validApplicationPhone } from '../../utils/validation';
+import { useRef, useState, useEffect, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Store,
@@ -164,11 +165,18 @@ export default function DevenirPartenairePage() {
   const whatsappUrl = () =>
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
 
+  const submissionInFlight = useRef(false);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (saving) return;
-    setSaving(true);
+    if (submissionInFlight.current) return;
     setSubmissionError('');
+    if (form.nomActivite.trim().length < 2 || form.nomResponsable.trim().length < 2 || !validApplicationPhone(form.telephone)) {
+      setSubmissionError('Indiquez le nom de votre activité, le responsable et un numéro de téléphone valide.');
+      return;
+    }
+    submissionInFlight.current = true;
+    setSaving(true);
     try {
       // Persist on the real public applications table. Its RLS policy accepts
       // public applications with a valid business name and contact details.
@@ -199,6 +207,7 @@ export default function DevenirPartenairePage() {
       console.error('[DevenirPartenaire] Enregistrement refusé', error);
       setSubmissionError('Votre candidature n’a pas été enregistrée. Utilisez WhatsApp ci-dessous pour transmettre directement votre demande.');
     } finally {
+      submissionInFlight.current = false;
       setSaving(false);
     }
   };

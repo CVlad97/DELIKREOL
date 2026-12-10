@@ -1,4 +1,5 @@
-import { useState, FormEvent } from 'react';
+import { validApplicationPhone } from '../../utils/validation';
+import { useRef, useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Truck, Send, MessageCircle, CheckCircle2, AlertTriangle, MapPin, ShieldCheck } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
@@ -126,9 +127,17 @@ export default function DevenirLivreurPage() {
     localStorage.setItem('delikreol_driver_applications', JSON.stringify(existing));
   };
 
+  const submissionInFlight = useRef(false);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submissionInFlight.current) return;
     setError(null);
+    if (form.nom.trim().length < 2 || !validApplicationPhone(form.telephone)) {
+      setError("Indiquez votre nom et un numéro de téléphone valide.");
+      return;
+    }
+    submissionInFlight.current = true;
     setSubmitting(true);
 
     try {
@@ -161,10 +170,9 @@ export default function DevenirLivreurPage() {
       showSuccess(isSupabaseConfigured && !isDemoMode ? 'Candidature transmise.' : 'Brouillon enregistré sur cet appareil. Envoyez-le par WhatsApp.');
     } catch (err: any) {
       console.warn('[Driver application] Supabase insert failed', err);
-      saveLocalCopy();
-      setError('La candidature est gardée sur ce téléphone, mais l’envoi serveur a échoué. Merci d’envoyer aussi par WhatsApp.');
-      setSubmitted(true);
+      setError('La candidature n’a pas été enregistrée. Réessayez ou envoyez-la par WhatsApp.');
     } finally {
+      submissionInFlight.current = false;
       setSubmitting(false);
     }
   };

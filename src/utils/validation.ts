@@ -33,3 +33,8 @@ export function validateAddress(address: string, commune: string): boolean {
   if (!commune || commune.trim().length < 3) return false;
   return true;
 }
+
+export function validApplicationPhone(phone: string): boolean {
+  const compact = phone.trim().replace(/[\s().-]/g, '');
+  return /^(?:\+|00)?[0-9]{9,15}$/.test(compact) && compact.replace(/\D/g, '').length <= 15;
+}
