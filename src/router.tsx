@@ -1,4 +1,5 @@
 import { allowDemo } from './lib/supabase';
+import { publicOrdersPaused } from './config/publicOrders';
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate, Link, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -225,7 +226,7 @@ export function AppRouter() {
                   <Route path="produit/:slug" element={<ProductDetailPage />} />
                   <Route path="traiteurs" element={<TraiteursListPage />} />
                   <Route path="traiteur/:slug" element={<TraiteurDetailPage />} />
-                  <Route path="panier" element={import.meta.env.VITE_PUBLIC_ORDERS_PAUSED === 'true' ? (
+                  <Route path="panier" element={publicOrdersPaused ? (
                     <main className="mx-auto max-w-xl px-5 py-16">
                       <h1 className="text-3xl font-bold">Les commandes en ligne arrivent bientôt</h1>
                       <p className="mt-4">En attendant, découvrez les traiteurs ou contactez DELIKREOL pour une demande.</p>

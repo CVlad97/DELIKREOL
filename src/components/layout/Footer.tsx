@@ -15,6 +15,7 @@ const quickLinks = [
   { label: 'Devenir partenaire', to: '/devenir-partenaire' },
   { label: 'Devenir livreur', to: '/devenir-livreur' },
   { label: 'Points relais', to: '/points-relais' },
+  { label: 'Devenir point relais', to: '/devenir-point-relais' },
   { label: 'Aide', to: '/aide' },
 ];
 

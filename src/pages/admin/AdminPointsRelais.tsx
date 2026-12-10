@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { supabase, isDemoMode, isSupabaseConfigured } from '../../lib/supabase';
+import { martiniqueCommunes } from '../../data/martiniqueCommunes';
 
 function loadLocal(): any[] {
   try { return JSON.parse(localStorage.getItem('delikreol_relay_applications') || '[]'); }
@@ -16,72 +17,76 @@ function cleanPhone(p?: string) {
   return p?.replace(/[\s\-+]/g, '')?.replace(/^0/, '596') || '';
 }
 
-const STATUSES = ['candidat', 'a_appeler', 'valide', 'actif', 'suspendu', 'inactif'];
+const STATUSES = ['new', 'candidat', 'a_appeler', 'valide', 'actif', 'suspendu', 'inactif'];
+
+type RelayUpdate = { status: string } | { commune: string };
 
 export function AdminPointsRelais() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState<'supabase' | 'local'>('local');
+  const [updating, setUpdating] = useState(false);
+  const source = isDemoMode ? 'local' : 'supabase';
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<{ status: string; commune: string }>({ status: '', commune: '' });
 
   const load = async () => {
     setLoading(true);
     setError(null);
-    setItems([]);
-
-    if (isSupabaseConfigured) {
-      try {
-        const { data, error: dbError } = await supabase
-          .from('relay_point_applications')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (dbError) throw dbError;
-        if (data && data.length > 0) {
-          setItems(data);
-          setSource('supabase');
-        } else {
-          // fallback to local if no data from supabase
-          const local = loadLocal();
-          setItems(local);
-        }
-        setSource('supabase');
-      } catch (error) {
-        console.error('Error loading relay points:', error);
-        setError('Erreur de connexion à la base de données');
+    try {
+      if (isDemoMode) {
+        setItems(loadLocal());
+        return;
       }
-    } else {
-      // Supabase not configured - load from localStorage
-      const local = loadLocal();
-      setItems(local);
-      setSource('local');
+      if (!isSupabaseConfigured) throw new Error('Supabase indisponible');
+
+      const { data, error: dbError } = await supabase
+        .from('relay_point_applications')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (dbError) throw dbError;
+      setItems(data ?? []);
+    } catch (error) {
+      console.error('Error loading relay points:', error);
+      setError('Impossible de charger les candidatures en base.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
-  const updateStatus = async (id: string, status: string) => {
-    if (source === 'supabase') {
-      await supabase.from('relay_point_applications').update({ status }).eq('id', id);
-    } else {
-      const local = loadLocal().map((r: any) => r.id === id ? { ...r, status } : r);
-      localStorage.setItem('delikreol_relay_applications', JSON.stringify(local));
+  const updateApplication = async (id: string, updates: RelayUpdate) => {
+    setUpdating(true);
+    setError(null);
+    try {
+      if (isDemoMode) {
+        const updated = loadLocal().map((item) => item.id === id ? { ...item, ...updates } : item);
+        localStorage.setItem('delikreol_relay_applications', JSON.stringify(updated));
+        setItems(updated);
+        return;
+      }
+
+      const { data, error: dbError } = await supabase
+        .from('relay_point_applications')
+        .update(updates)
+        .eq('id', id)
+        .select('id,status,commune')
+        .maybeSingle();
+
+      if (dbError || !data) throw dbError ?? new Error('Aucune candidature modifiée');
+      setItems((current) => current.map((item) => item.id === data.id ? { ...item, ...data } : item));
+    } catch (error) {
+      console.error('Error updating relay points:', error);
+      setError('Modification non enregistrée. Réessayez ou vérifiez vos droits administrateur.');
+    } finally {
+      setUpdating(false);
     }
-    load();
   };
 
-  const updateCommune = (id: string, commune: string) => {
-    const local = loadLocal().map((r: any) => r.id === id ? { ...r, commune } : r);
-    localStorage.setItem('delikreol_relay_applications', JSON.stringify(local));
-    load();
-  };
-
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, []);
 
   // Apply filters
   const filteredItems = items.filter((r: any) => {
-    if (filters.status && r.status !== filters.status) return false;
+    if (filters.status && (r.status || 'new') !== filters.status) return false;
     if (filters.commune && r.commune !== filters.commune) return false;
     return true;
   });
@@ -94,7 +99,12 @@ export function AdminPointsRelais() {
           Source: {source}
         </span>
       </div>
-      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+      {error && (
+        <div role="alert" className="mb-4 text-sm text-destructive">
+          {error}
+          <button type="button" className="ml-3 underline" onClick={() => void load()}>Actualiser</button>
+        </div>
+      )}
 
       {/* Filtres */}
       <div className="flex flex-wrap gap-3 mb-6">
@@ -127,8 +137,8 @@ export function AdminPointsRelais() {
         </button>
       </div>
 
-      {loading ? <p className="text-muted-foreground">Chargement...</p> : items.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">Aucune candidature pour l'instant.</div>
+      {loading ? <p className="text-muted-foreground">Chargement...</p> : filteredItems.length === 0 ? (
+        !error && <div className="text-center py-16 text-muted-foreground">{items.length ? 'Aucune candidature ne correspond aux filtres.' : "Aucune candidature pour l'instant."}</div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border">
           <table className="w-full text-sm">
@@ -151,9 +161,17 @@ export function AdminPointsRelais() {
             <tbody>
               {filteredItems.map((r: any) => (
                 <tr key={r.id} className="border-b hover:bg-muted/50">
-                  <td className="p-3 font-medium">{r.business_name}</td>
-                  <td className="p-3 text-muted-foreground">{r.manager_name || '—'}</td>
-                  <td className="p-3">{r.commune}</td>
+                  <td className="p-3 font-medium">{r.business_name || r.place_name}</td>
+                  <td className="p-3 text-muted-foreground">{r.manager_name || r.owner_name || '—'}</td>
+                  <td className="p-3">
+                    <select aria-label={`Commune de ${r.business_name || r.place_name}`}
+                      className="border rounded-lg px-2 py-1 text-xs bg-card"
+                      value={r.commune} disabled={updating}
+                      onChange={e => void updateApplication(r.id, { commune: e.target.value })}>
+                      {!martiniqueCommunes.some(c => c.name === r.commune) && <option value={r.commune}>{r.commune}</option>}
+                      {martiniqueCommunes.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                    </select>
+                  </td>
                   <td className="p-3">{r.phone || '—'}</td>
                   <td className="p-3">
                     {r.whatsapp || r.phone ? (
@@ -165,9 +183,12 @@ export function AdminPointsRelais() {
                   <td className="p-3 text-xs">{r.opening_hours || '—'}</td>
                   <td className="p-3 text-xs">{r.capacity || '—'}</td>
                   <td className="p-3">
-                    <select value={r.status} onChange={e => updateStatus(r.id, e.target.value)}
+                    <select aria-label={`Statut de ${r.business_name || r.place_name}`}
+                      value={r.status || 'new'} disabled={updating}
+                      onChange={e => void updateApplication(r.id, { status: e.target.value })}
                       className="border rounded-lg px-2 py-1 text-xs outline-none focus:border-orange-400 bg-white">
-                      {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                      {r.status && !STATUSES.includes(r.status) && <option value={r.status}>{r.status}</option>}
+                      {STATUSES.map(s => <option key={s} value={s}>{s === 'new' ? 'Nouveau' : s}</option>)}
                     </select>
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">{formatDate(r.created_at)}</td>

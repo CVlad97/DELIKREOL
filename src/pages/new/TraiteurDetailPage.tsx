@@ -18,6 +18,7 @@ import { BackBar } from '../../components/BackBar';
 import { ProductThumbnail } from '../../components/ProductThumbnail';
 import { SmartImage } from '../../components/SmartImage';
 import { ReviewSection } from '../../components/ReviewSection';
+import { publicOrdersPaused } from '../../config/publicOrders';
 import { useCart } from '../../contexts/CartContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatEuro, getTraiteurSpaceBySlug, PUBLIC_HIDDEN_PRODUCT_TRAITEURS } from '../../data/traiteurs';
@@ -231,7 +232,7 @@ export function TraiteurDetailPage() {
   };
 
   const devisMessage = encodeURIComponent(
-    `Bonjour DeliKreol, je souhaite commander chez ${traiteur.name}.\n` +
+    `Bonjour DeliKreol, pouvez-vous vérifier les disponibilités et me proposer un devis pour ${traiteur.name} ?\n` +
     `Date souhaitée :\nQuantité :\nRetrait ou livraison :\nAdresse :`,
   );
 
@@ -372,12 +373,14 @@ export function TraiteurDetailPage() {
             </div>
 
             <aside className="h-fit rounded-3xl bg-neutral-950 p-6 text-white shadow-sm sm:p-8">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-secondary">Commander</p>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-secondary">{publicOrdersPaused ? 'Disponibilités et devis' : 'Commander'}</p>
               <h2 className="mt-2 text-2xl font-black">Envie de goûter ?</h2>
               <p className="mt-2 text-sm text-white/70">
                 {isLangousteHouse ? 'Découvrez la carte prévisionnelle et contactez DeliKreol pour vérifier les disponibilités. Les commandes en ligne ne sont pas encore ouvertes.' : isChefMada
                   ? 'Cette vitrine regroupe des plats partenaires. Les commandes passent uniquement par devis et créneau planifié.'
-                  : 'Ajoutez les produits au panier ou vérifiez les disponibilités avec DeliKreol.'}
+                  : publicOrdersPaused
+                    ? 'Consultez la carte et contactez DeliKreol pour vérifier les disponibilités ou demander un devis.'
+                    : 'Ajoutez les produits au panier ou vérifiez les disponibilités avec DeliKreol.'}
               </p>
               <SocialLinks links={traiteur.socialLinks} />
               <a

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { DeliveryAvailability } from '../../components/DeliveryAvailability';
 import { Layout } from '../../components/layout/Layout';
+import { publicOrdersPaused } from '../../config/publicOrders';
 import { martiniqueCommunes } from '../../data/martiniqueCommunes';
 import { mockProducts } from '../../data/mockCatalog';
 import {
@@ -241,7 +242,7 @@ export default function HomePage() {
                   to={`/catalogue${selectedCommune ? `?commune=${encodeURIComponent(selectedCommune)}` : ''}`}
                   className="inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-[#cc460f] px-7 py-4 text-base font-black text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5 hover:bg-[#b83d0c]"
                 >
-                  Commander maintenant
+                  {publicOrdersPaused ? 'Découvrir le catalogue' : 'Commander maintenant'}
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
@@ -265,7 +266,7 @@ export default function HomePage() {
                     </button>
                     <div className="flex min-w-0 flex-col justify-center p-4 sm:p-5">
                       <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#09614f]">
-                        Commander près de chez vous
+                        {publicOrdersPaused ? 'Découvrir près de chez vous' : 'Commander près de chez vous'}
                       </p>
                       <h2 className="mt-1 truncate text-xl font-black text-[#1e1d1a] sm:text-2xl">{nearbyProduct.name}</h2>
                       <p className="mt-1 text-sm font-bold text-[#6c6157]">
@@ -328,7 +329,7 @@ export default function HomePage() {
                   Voir la démo en 1 minute <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/aide" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-black text-[#173f32] shadow-sm ring-1 ring-orange-100 transition hover:-translate-y-0.5">
-                  Besoin d’aide pour commander ?
+                  {publicOrdersPaused ? 'Une question sur DELIKREOL ?' : 'Besoin d’aide pour commander ?'}
                 </Link>
               </div>
 
@@ -463,7 +464,7 @@ export default function HomePage() {
             <section className="rounded-[2rem] bg-[#fff8ed]">
               <div className="mb-3 flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-3xl font-black text-[#1e1d1a]">À commander maintenant</h2>
+                  <h2 className="text-3xl font-black text-[#1e1d1a]">{publicOrdersPaused ? 'À découvrir au catalogue' : 'À commander maintenant'}</h2>
                   <p className="text-base font-semibold text-[#6c6157]">Les meilleures ventes et plats disponibles dès le haut de page</p>
                 </div>
                 <Link to="/catalogue" className="inline-flex items-center gap-2 text-sm font-black text-[#cc460f]">
@@ -485,7 +486,7 @@ export default function HomePage() {
                         type="button"
                         onClick={() => navigate(`/produit/${product.id}`)}
                         className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-[#cc460f] text-white shadow-lg transition hover:scale-105"
-                        aria-label={`Commander ${product.name}`}
+                        aria-label={`${publicOrdersPaused ? 'Découvrir' : 'Commander'} ${product.name}`}
                       >
                         <Plus className="h-5 w-5" />
                       </button>
