@@ -5,14 +5,16 @@ import {
  Target, AlertTriangle, ImageOff, Package, CheckCircle2,
  DollarSign, CalendarDays, Users, Bike,
 } from'lucide-react';
-import { mockProducts } from'../../data/mockCatalog';
-import { traiteurSpaces } from'../../data/traiteurs';
 import { PARTNER_PLANS } from'../../services/pricing';
-import { supabase } from'../../lib/supabase';
+import { isDemoMode, supabase } from'../../lib/supabase';
 
 function loadFromStorage(key: string): any[] {
  try { return JSON.parse(localStorage.getItem(key) ||'[]'); }
  catch { return []; }
+}
+
+function formatMetric(value: number | null) {
+ return value ?? '—';
 }
 
 /* ─── Composant candidatures récentes ─── */
@@ -27,22 +29,21 @@ type LatestApplication = {
 };
 
 function LatestApplications() {
- const [apps, setApps] = useState<any[]>([]);
+ const [apps, setApps] = useState<LatestApplication[]>([]);
+ const [loading, setLoading] = useState(true);
  const [error, setError] = useState<string | null>(null);
 
  useEffect(() => {
  const load = async () => {
  const [partners, drivers, relays] = await Promise.all([
- supabase.from('partner_applications').select('id,business_name,contact_name,commune,phone,created_at'),
- supabase.from('driver_applications').select('id,name,commune,phone,created_at'),
- supabase.from('relay_point_applications').select('id,business_name,manager_name,commune,phone,created_at'),
+ supabase.from('partner_applications').select('id,business_name,contact_name,commune,phone,created_at').order('created_at', { ascending: false }).limit(5),
+ supabase.from('driver_applications').select('id,name,commune,phone,created_at').order('created_at', { ascending: false }).limit(5),
+ supabase.from('relay_point_applications').select('id,business_name,manager_name,commune,phone,created_at').order('created_at', { ascending: false }).limit(5),
  ]);
 
- const failed = [partners, drivers, relays].find((result) => result.error);
- if (failed?.error) {
- setError(failed.error.message);
- return;
- }
+ const failed = [partners, drivers, relays].filter((result) => result.error).length;
+ setError(failed ? (failed === 3 ? 'Impossible de charger les candidatures.' : 'Certaines candidatures sont temporairement indisponibles.') : null);
+ setLoading(false);
 
  const combined: LatestApplication[] = [
  ...(partners.data || []).map((app) => ({ id: app.id, businessName: app.business_name || 'Partenaire', contactName: app.contact_name || '', commune: app.commune || '', phone: app.phone || '', createdAt: app.created_at, kind: 'partner' as const })),
@@ -56,17 +57,17 @@ function LatestApplications() {
  return () => window.clearInterval(interval);
  }, []);
 
- if (error) {
- return <p className="text-sm text-red-600">Chargement impossible : {error}</p>;
- }
+ if (loading) return <p className="text-sm text-muted-foreground">Chargement des candidatures…</p>;
 
  if (apps.length === 0) {
+ if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>;
  return <p className="text-sm text-muted-foreground italic">Aucune candidature pour le moment</p>;
  }
 
  return (
  <div className="space-y-3">
- {apps.map((app: LatestApplication) => (
+ {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+ {apps.map((app) => (
  <div key={`${app.kind}-${app.id}`} className="text-sm p-3 bg-muted rounded-xl flex items-center justify-between gap-2">
  <div className="min-w-0 flex-1">
  <p className="font-semibold text-foreground truncate">{app.businessName}</p>
@@ -91,14 +92,18 @@ function LatestApplications() {
 }
 
 export function AdminDashboard() {
- const [stats, setStats] = useState({
- orders: 0, cateringRequests: 0, partnerApplications: 0,
- driverApplications: 0, relayApplications: 0, leads: 0,
+ const [stats, setStats] = useState<Record<'orders' | 'cateringRequests' | 'partnerApplications' | 'driverApplications' | 'relayApplications' | 'leads', number | null>>({
+ orders: null, cateringRequests: null, partnerApplications: null,
+ driverApplications: null, relayApplications: null, leads: null,
  });
- const [liveStats, setLiveStats] = useState({ ordersToday: 0, revenueMonth: 0, activePartners: 0, totalPartners: 0, partnersToVerify: 0, ongoingDeliveries: 0 });
+ const [liveStats, setLiveStats] = useState<Record<'ordersToday' | 'orderValueMonth' | 'activePartners' | 'totalPartners' | 'partnersToVerify' | 'ongoingDeliveries', number | null>>({
+ ordersToday: null, orderValueMonth: null, activePartners: null, totalPartners: null, partnersToVerify: null, ongoingDeliveries: null,
+ });
+ const [countsUnavailable, setCountsUnavailable] = useState(false);
+ const [liveUnavailable, setLiveUnavailable] = useState(false);
  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
  const [releaseVersion, setReleaseVersion] = useState('chargement…');
- const [catalogStats, setCatalogStats] = useState({ total: mockProducts.length, withoutDescription: 0, withoutPrice: 0 });
+ const [catalogStats, setCatalogStats] = useState<{ total: number; withoutDescription: number; withoutPrice: number; complete: number } | null>(null);
 
  useEffect(() => {
  document.title ='Dashboard Admin — DeliKreol';
@@ -115,13 +120,14 @@ export function AdminDashboard() {
  supabase.from('relay_point_applications').select('id', { count: 'exact', head: true }),
  supabase.from('leads').select('id', { count: 'exact', head: true }),
  ]);
+ setCountsUnavailable([orders, catering, partners, drivers, relays, leads].some((response) => response.error || response.count == null));
  setStats({
- orders: orders.error ? loadFromStorage('delikreol_orders').length : orders.count || 0,
- cateringRequests: catering.error ? loadFromStorage('delikreol_catering_requests').length : catering.count || 0,
- partnerApplications: partners.error ? loadFromStorage('delikreol_partner_applications').length : partners.count || 0,
- driverApplications: drivers.error ? loadFromStorage('delikreol_driver_applications').length : drivers.count || 0,
- relayApplications: relays.error ? loadFromStorage('delikreol_relay_applications').length : relays.count || 0,
- leads: leads.error ? loadFromStorage('delikreol_leads').length : leads.count || 0,
+ orders: orders.error && isDemoMode ? loadFromStorage('delikreol_orders').length : orders.count,
+ cateringRequests: catering.error && isDemoMode ? loadFromStorage('delikreol_catering_requests').length : catering.count,
+ partnerApplications: partners.error && isDemoMode ? loadFromStorage('delikreol_partner_applications').length : partners.count,
+ driverApplications: drivers.error && isDemoMode ? loadFromStorage('delikreol_driver_applications').length : drivers.count,
+ relayApplications: relays.error && isDemoMode ? loadFromStorage('delikreol_relay_applications').length : relays.count,
+ leads: leads.error && isDemoMode ? loadFromStorage('delikreol_leads').length : leads.count,
  });
  };
  void loadCounts();
@@ -138,36 +144,48 @@ export function AdminDashboard() {
      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
      const [todayRes, monthRes, vendorsRes, deliveriesRes, productsRes] = await Promise.all([
-       supabase.from('orders').select('id').gte('created_at', startOfDay),
-       supabase.from('orders').select('total_amount').gte('created_at', startOfMonth),
-       supabase.from('vendors').select('id,status,is_public,is_active,is_demo'),
-       supabase.from('deliveries').select('id').in('status', ['assigned', 'accepted', 'in_progress', 'picked_up', 'en_route']),
-       supabase.from('products').select('id, description, price'),
+       supabase.from('orders').select('id', { count: 'exact', head: true }).gte('created_at', startOfDay),
+       supabase.from('orders').select('total_amount', { count: 'exact' }).gte('created_at', startOfMonth),
+       supabase.from('vendors').select('id,status,is_public,is_active,is_demo', { count: 'exact' }),
+       supabase.from('deliveries').select('id', { count: 'exact', head: true }).in('status', ['assigned', 'accepted', 'in_progress', 'picked_up', 'en_route']),
+       supabase.from('products').select('id, description, price', { count: 'exact' }),
      ]);
      if (!active) return;
-     const localOrders = loadFromStorage('delikreol_orders');
-     const revenue = (monthRes.data || []).reduce((sum, row) => sum + Number((row as { total_amount?: number }).total_amount || 0), 0);
-     const catalog = productsRes.data || [];
-     const vendorRows = vendorsRes.error ? [] : (vendorsRes.data || []);
-     const eligiblePartners = vendorRows.filter((v) => !v.is_demo);
-     const activePublicPartners = eligiblePartners.filter((v) => v.is_active && v.is_public && v.status === 'verified');
-     const partnersToVerify = eligiblePartners.filter((v) => !(v.is_active && v.is_public && v.status === 'verified'));
+     const monthOrders = monthRes.data ?? [];
+     const completeOrderValue = !monthRes.error && monthRes.count === monthOrders.length;
+     const orderValue = completeOrderValue
+       ? monthOrders.reduce((sum, row) => sum + Number(row.total_amount ?? 0), 0)
+       : null;
+     const vendorRows = vendorsRes.data ?? [];
+     const eligiblePartners = vendorRows.filter((vendor) => !vendor.is_demo);
+     const activePublicPartners = eligiblePartners.filter((vendor) => vendor.is_active && vendor.is_public && vendor.status === 'verified');
+     const completeVendors = !vendorsRes.error && vendorsRes.count === vendorRows.length;
+     const catalog = productsRes.data ?? [];
+     const completeCatalog = !productsRes.error && productsRes.count === catalog.length;
+     const partial = [todayRes, deliveriesRes].some((result) => result.error || result.count == null)
+       || !completeOrderValue || !completeVendors || !completeCatalog;
+     setLiveUnavailable(partial);
      setLiveStats({
-       ordersToday: todayRes.error ? localOrders.length : (todayRes.data || []).length,
-       revenueMonth: monthRes.error ? 0 : revenue,
-       activePartners: vendorsRes.error ? 0 : activePublicPartners.length,
-       totalPartners: vendorsRes.error ? traiteurSpaces.length : eligiblePartners.length,
-       partnersToVerify: vendorsRes.error ? traiteurSpaces.filter((t) => t.status !== 'public confirmé').length : partnersToVerify.length,
-       ongoingDeliveries: deliveriesRes.error ? 0 : (deliveriesRes.data || []).length,
+       ordersToday: todayRes.error ? null : todayRes.count,
+       orderValueMonth: orderValue,
+       activePartners: completeVendors ? activePublicPartners.length : null,
+       totalPartners: completeVendors ? eligiblePartners.length : null,
+       partnersToVerify: completeVendors ? eligiblePartners.length - activePublicPartners.length : null,
+       ongoingDeliveries: deliveriesRes.error ? null : deliveriesRes.count,
      });
-     if (!productsRes.error) {
+     if (completeCatalog) {
+       const hasDescription = (product: (typeof catalog)[number]) => Boolean(product.description && product.description.trim().length >= 10);
+       const hasPrice = (product: (typeof catalog)[number]) => product.price != null && Number(product.price) > 0;
        setCatalogStats({
          total: catalog.length,
-         withoutDescription: catalog.filter((p) => !p.description || p.description.trim().length < 10).length,
-         withoutPrice: catalog.filter((p) => p.price == null || Number(p.price) <= 0).length,
+         withoutDescription: catalog.filter((product) => !hasDescription(product)).length,
+         withoutPrice: catalog.filter((product) => !hasPrice(product)).length,
+         complete: catalog.filter((product) => hasDescription(product) && hasPrice(product)).length,
        });
+     } else {
+       setCatalogStats(null);
      }
-     setLastRefresh(new Date());
+     if (!partial) setLastRefresh(new Date());
    };
    void loadLiveStats();
    const interval = window.setInterval(() => void loadLiveStats(), 30000);
@@ -181,12 +199,12 @@ export function AdminDashboard() {
  }, []);
 
  // Audit live depuis les données réelles
- const productsSansDescription = catalogStats.withoutDescription;
- const productsSansPrix = catalogStats.withoutPrice;
+ const productsSansDescription = catalogStats?.withoutDescription ?? null;
+ const productsSansPrix = catalogStats?.withoutPrice ?? null;
  const partenairesActifs = liveStats.activePartners;
  const partenairesAVerifier = liveStats.partnersToVerify;
  const totalPartenaires = liveStats.totalPartners;
- const totalProduits = catalogStats.total;
+ const totalProduits = catalogStats?.total ?? null;
 
  const cards = [
  { label:'Commandes', value: stats.orders, icon: ShoppingCart, color:'text-blue-600 bg-blue-50', link:'/admin/commandes' },
@@ -200,7 +218,7 @@ export function AdminDashboard() {
  /* Cartes alimentées par les données disponibles */
  const quickCards = [
  { label:'Commandes aujourd\'hui', value: liveStats.ordersToday, icon: CalendarDays, color:'text-blue-600 bg-blue-50' },
- { label:'Revenus du mois', value: `${liveStats.revenueMonth.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €`, icon: DollarSign, color:'text-success bg-success/10' },
+ { label:'Montant brut des commandes du mois', value: liveStats.orderValueMonth == null ? null : `${liveStats.orderValueMonth.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}`, icon: DollarSign, color:'text-success bg-success/10' },
  { label:'Partenaires actifs', value: liveStats.activePartners, icon: Users, color:'text-primary bg-primary/[0.08]' },
  { label:'Livraisons en cours', value: liveStats.ongoingDeliveries, icon: Bike, color:'text-purple-600 bg-purple-50' },
  ];
@@ -208,6 +226,10 @@ export function AdminDashboard() {
  return (
  <div>
  <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-display font-bold">Vue d'ensemble</h1><p className="mt-1 text-xs text-muted-foreground">Données Supabase en direct · actualisation automatique toutes les 30 s</p></div><div className="flex flex-wrap gap-2"><span className="rounded-full border bg-card px-3 py-1 text-[11px] font-bold text-muted-foreground">Version {releaseVersion}</span><span className="rounded-full border bg-card px-3 py-1 text-[11px] font-bold text-muted-foreground">{lastRefresh ? `Mis à jour ${lastRefresh.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Synchronisation…'}</span></div></div>
+
+ {(countsUnavailable || liveUnavailable) && (
+ <p role="alert" className="mb-4 text-sm text-destructive">Certaines données sont temporairement indisponibles. L’actualisation se poursuit automatiquement.</p>
+ )}
 
  {/* Quick stats — 4 cartes clés */}
  <h2 className="sectionTitle text-lg font-display font-bold mb-3 text-foreground">Aperçu du jour</h2>
@@ -220,7 +242,7 @@ export function AdminDashboard() {
  </div>
  <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{card.label}</span>
  </div>
- <p className="text-2xl font-black text-foreground">{card.value}</p>
+ <p className="text-2xl font-black text-foreground">{card.value ?? '—'}</p>
  </div>
  ))}
  </div>
@@ -234,7 +256,7 @@ export function AdminDashboard() {
  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${card.color}`}>
  <card.icon className="w-5 h-5" />
  </div>
- <span className="text-3xl font-bold">{card.value}</span>
+ <span className="text-3xl font-bold">{card.value ?? '—'}</span>
  </div>
  <p className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">{card.label}</p>
  </Link>
@@ -250,10 +272,10 @@ export function AdminDashboard() {
  Produits au catalogue
  </h2>
  <div className="space-y-2 text-sm">
- <div className="flex justify-between"><span>Total produits</span><span className="font-bold">{totalProduits}</span></div>
- <div className="flex justify-between text-amber-600"><span>⚠️ Descriptions à valider</span><span>{productsSansDescription}</span></div>
- <div className="flex justify-between text-red-600"><span>❌ Prix à confirmer</span><span>{productsSansPrix}</span></div>
- <div className="flex justify-between text-success"><span>✅ Produits OK</span><span>{totalProduits - productsSansDescription}</span></div>
+ <div className="flex justify-between"><span>Total produits</span><span className="font-bold">{formatMetric(totalProduits)}</span></div>
+ <div className="flex justify-between text-amber-600"><span>⚠️ Descriptions à valider</span><span>{formatMetric(productsSansDescription)}</span></div>
+ <div className="flex justify-between text-red-600"><span>❌ Prix à confirmer</span><span>{formatMetric(productsSansPrix)}</span></div>
+ <div className="flex justify-between text-success"><span>✅ Produits OK</span><span>{formatMetric(catalogStats?.complete ?? null)}</span></div>
  </div>
  <Link to="/admin/catalogue" className="mt-3 inline-block text-xs text-primary font-semibold hover:underline">Gérer le catalogue →</Link>
  </div>
@@ -265,9 +287,9 @@ export function AdminDashboard() {
  Partenaires
  </h2>
  <div className="space-y-2 text-sm">
- <div className="flex justify-between"><span>Total partenaires</span><span className="font-bold">{totalPartenaires}</span></div>
- <div className="flex justify-between text-success"><span>✅ Publiés</span><span>{partenairesActifs}</span></div>
- <div className="flex justify-between text-amber-600"><span>⚠️ À vérifier</span><span>{partenairesAVerifier}</span></div>
+ <div className="flex justify-between"><span>Total partenaires</span><span className="font-bold">{formatMetric(totalPartenaires)}</span></div>
+ <div className="flex justify-between text-success"><span>✅ Publiés</span><span>{formatMetric(partenairesActifs)}</span></div>
+ <div className="flex justify-between text-amber-600"><span>⚠️ À vérifier</span><span>{formatMetric(partenairesAVerifier)}</span></div>
  <div className="flex justify-between"><span>Forfaits disponibles</span><span className="font-bold">{PARTNER_PLANS.length}</span></div>
  </div>
  <Link to="/admin/partenaires" className="mt-3 inline-block text-xs text-primary font-semibold hover:underline">Voir les partenaires →</Link>
@@ -290,16 +312,16 @@ export function AdminDashboard() {
  Actions à faire
  </h2>
  <ul className="space-y-2 text-sm text-muted-foreground">
- {productsSansDescription > 0 && (
+ {productsSansDescription != null && productsSansDescription > 0 && (
  <li className="flex items-center gap-2"><ImageOff className="w-4 h-4" />{productsSansDescription} produit(s) sans description complète</li>
  )}
- {productsSansPrix > 0 && (
+ {productsSansPrix != null && productsSansPrix > 0 && (
  <li className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" />{productsSansPrix} produit(s) sans prix défini</li>
  )}
- {partenairesAVerifier > 0 && (
+ {partenairesAVerifier != null && partenairesAVerifier > 0 && (
  <li className="flex items-center gap-2"><ChefHat className="w-4 h-4" />{partenairesAVerifier} partenaire(s) à vérifier avant publication</li>
  )}
- <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success" />{partenairesActifs} partenaire(s) publié(s) et actif(s)</li>
+ {partenairesActifs != null && <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success" />{partenairesActifs} partenaire(s) publié(s) et actif(s)</li>}
  </ul>
  </div>
  </div>

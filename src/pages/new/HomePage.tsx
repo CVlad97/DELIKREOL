@@ -71,7 +71,7 @@ export default function HomePage() {
 
   useEffect(() => {
     trackPublicView();
-    document.title = 'DeliKreol — Commandez créole local en Martinique';
+    document.title = 'DeliKreol — Traiteurs et cuisine créole en Martinique';
     setPageMeta(
       'DeliKreol — Commandez créole local en Martinique',
       'Commandez des plats créoles maison chez des traiteurs locaux en Martinique. Retrait ou livraison selon disponibilité du partenaire.',
